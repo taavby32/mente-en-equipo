@@ -324,7 +324,7 @@ mk(top,'p','hsub',`Dificultad ${LV[D.lv]}, ${BASE[D.lv]} puntos por reto`);
 mk(w,'h3','hh',`Equipo (${PL.length})`);const g=mk(w,'div','slots');
 for(let i=0;i<Math.max(6,PL.length);i++){const p=PL[i],s=mk(g,'div','slot'+(p?'':' empty'));
 if(p){mk(s,'span','sa',AV[i%AV.length]);mk(s,'b','',p.name);mk(s,'small','',(p.id==D.host?'👑 Anfitrión':'Jugador')+(p.id==me.id?', tú':''))}else{mk(s,'span','sa','＋');mk(s,'small','','Esperando…')}}
-if(isH){const b=mk(w,'button','gbtn full2','Empezar partida',()=>startOnline());if(!PL.length)b.disabled=true}else mk(w,'p','hsub','Esperando a que el anfitrión empiece…');
+if(isH){let se;const b=mk(w,'button','gbtn full2','Empezar partida',()=>net('game:start',{},r=>{if(r&&r.error&&se)se.textContent=r.error}));se=mk(w,'p','hsub','');if(!PL.length)b.disabled=true}else mk(w,'p','hsub','Esperando a que el anfitrión empiece…');
 mk(w,'button','lnk','Salir de la sala',()=>home())}
 
 const _play=play,_next=next,_end=end;
