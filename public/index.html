@@ -85,12 +85,21 @@ button.opt.sel{background:var(--ac);color:var(--bg);border-color:var(--ac);font-
 .full2{width:100%;margin:8px 0}
 .hmw .lnk{display:block;margin:12px auto 0}
 .wl{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:24px;cursor:pointer;transition:opacity .7s ease}.wl.out{opacity:0;pointer-events:none}
-.pass{position:relative;width:min(340px,100%);background:var(--card);border:1px solid var(--ln);border-radius:10px;box-shadow:0 18px 40px rgba(20,24,31,.14);animation:pin .9s cubic-bezier(.2,.8,.2,1) both}
-.ph{background:var(--c0);color:#fff;padding:12px 16px;font-weight:700;border-radius:9px 9px 0 0}
-.pb{display:flex;gap:14px;padding:16px}
-.pf{flex:none;width:84px;height:104px;border-radius:4px;background:var(--bg);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:44px}
-.pd{min-width:0}.pd small{display:block;color:var(--mut);font-size:12px}.pd b{display:block;font-size:18px;line-height:1.25;margin-bottom:10px;word-break:break-word}
-.mrz{font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--mut);padding:10px 16px 0;border-top:1px dashed var(--ln);overflow:hidden;white-space:nowrap}.mrz+.mrz{border-top:0;padding:0 16px 14px}
+.pass{position:relative;width:min(420px,100%);background:#2b2b2b;color:#f2f2f2;border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:26px 64px 30px 28px;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:flip 1.1s cubic-bezier(.23,1,.32,1) both;overflow:visible;transform-origin:50% 50%}
+.pt{font:14px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#bdbdbd;margin-bottom:22px;word-break:break-all}
+.pbody{display:flex;align-items:center;gap:22px}
+.pav{flex:none;width:104px;height:104px;border-radius:50%;background:#e9e9e9;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
+.pinfo{min-width:0}
+.pinfo small{display:block;font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#bdbdbd}
+.pinfo b{display:block;font-size:30px;line-height:1.15;margin:4px 0 8px;word-break:break-word;color:#fff}
+.pinfo .pj{font:600 14px/1.3 system-ui,sans-serif;letter-spacing:0;color:#d4d4d4}
+.pside{position:absolute;top:0;right:0;bottom:0;width:48px;border-left:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0 28px 28px 0}
+.pside span{writing-mode:vertical-rl;font-weight:700;font-size:20px;letter-spacing:.08em;color:#8a8a8a;white-space:nowrap}
+.pass{margin-bottom:30px}
+.pass::after{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.14) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;animation:shn 1.1s ease-out .95s both}
+@keyframes flip{0%{opacity:0;transform:perspective(900px) rotateY(-170deg) translateY(26px) scale(.92)}30%{opacity:1}100%{opacity:1;transform:perspective(900px) rotateY(0) translateY(0) scale(1)}}
+@keyframes shn{from{background-position:130% 0}to{background-position:-30% 0}}
+.pass .stamp{right:60px;bottom:-62px;color:#5fd3b8;border-color:#5fd3b8;box-shadow:inset 0 0 0 4px #2b2b2b,inset 0 0 0 6px #5fd3b8}
 .stamp{position:absolute;right:-10px;bottom:-32px;width:96px;height:96px;border-radius:50%;border:3px solid var(--c1);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 6px var(--c1);color:var(--c1);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;line-height:1.15;padding:14px;transform:rotate(-14deg);opacity:.92;animation:stp .35s cubic-bezier(.3,1.4,.5,1) 1.3s both}
 .wmsg{font-size:24px;font-weight:700;letter-spacing:-.01em;text-align:center;word-break:break-word;animation:fin .6s ease 1.7s both}
 .whint{font-size:13px;color:var(--mut);margin-top:-28px;animation:fin .6s ease 2.2s both}
@@ -116,7 +125,7 @@ body{transition:background-color .35s ease}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes hop{0%,100%{transform:none}40%{transform:translateY(-12px) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){#app>*,.mcb,.arm,.eyes,.sb,.mcb.hop svg{animation:none}body{transition:none}}
-@media(prefers-reduced-motion:reduce){.pass,.wmsg,.whint{animation:none}.stamp{animation:none}.wl{transition-duration:.01s}}
+@media(prefers-reduced-motion:reduce){.pass,.pass::after,.wmsg,.whint{animation:none}.stamp{animation:none}.wl{transition-duration:.01s}}
 #snd,#mus{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-size:18px;cursor:pointer;padding:0}
 #mus{right:64px}
 .hbg{display:none;position:fixed;inset:0;z-index:-1;background:#070711 center/cover no-repeat url(fondo.jpg);overflow:hidden}
@@ -461,10 +470,10 @@ function regDate(u,force){const d=dst.get();if(force||!d[u]){d[u]=Date.now();dst
 function welcome(ts,guest){window.setMusic&&setMusic(null);const nm=user,fecha=new Date(ts).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}),
 az=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'<'),pad=s=>(s+'<'.repeat(30)).slice(0,30);
 const o=document.createElement('div');o.className='wl';o.setAttribute('role','status');
-const c=mk(o,'div','pass');mk(c,'div','ph','Pasaporte de Mente en Equipo');
-const b=mk(c,'div','pb');mk(b,'div','pf','🧑‍🚀');const d=mk(b,'div','pd');
-mk(d,'small','','Nombre');mk(d,'b','',nm);mk(d,'small','',guest?'Ingreso como invitado':'Fecha de registro');mk(d,'b','',fecha);
-mk(c,'div','mrz',pad('P<MEE<<'+(az(nm).replace(/<+/g,'')?az(nm):'JUGADOR')));mk(c,'div','mrz',pad('R'+new Date(ts).toISOString().slice(0,10).replace(/-/g,'')+'<<'+hs(nm).toUpperCase()));
+const c=mk(o,'div','pass'),dd=new Date(ts),MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],usr=String(parseInt(hs(nm),36)).padStart(11,'0').slice(-11);
+mk(c,'div','pt','PERFIL USR#'+usr);const b=mk(c,'div','pbody');mk(b,'div','pav','🧑‍🚀');const d=mk(b,'div','pinfo');
+mk(d,'small','','CARNÉ DE');mk(d,'b','',nm);mk(d,'small','pj',guest?'ingreso como invitado':'se unió el '+dd.getDate()+' '+MS[dd.getMonth()]+'. '+dd.getFullYear());
+const sd=mk(c,'div','pside');mk(sd,'span','',nm.toUpperCase()+'´s CARD');
 mk(c,'div','stamp','Mente en Equipo');mk(o,'div','wmsg','Hola, '+nm);mk(o,'p','whint','Toca para continuar');
 document.body.appendChild(o);
 if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){const pv=document.createElement('video');pv.src='fondo-pasaporte.mp4';pv.poster='fondo-pasaporte.jpg';pv.muted=true;pv.loop=true;pv.playsInline=true;pv.setAttribute('playsinline','');pv.preload='auto';o.insertBefore(pv,o.firstChild);setTimeout(()=>{const p=pv.play();if(p&&p.catch)p.catch(()=>{})},50)}
