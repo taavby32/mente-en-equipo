@@ -432,7 +432,7 @@ const S={stamp:()=>{tone(150,0,.2,'sine',.22,55);tone(1200,0,.04,'triangle',.05)
 S.adv=S.win;S.elim=S.low;S.fade=S.click;
 /* Efectos personalizados: pon archivos en public/sonidos/ con estos nombres (.mp3). Si falta alguno, suena el efecto de siempre. */
 const CF=['click','ok','low','chest','medal','win','stamp','adv','elim','fade'],A={};
-CF.forEach(n=>{const a=new Audio('sonidos/'+n+'.mp3');a.preload='auto';a.volume=.8;a.addEventListener('canplaythrough',()=>{A[n]=a},{once:true});a.addEventListener('error',()=>{delete A[n]},{once:true})});
+CF.forEach(n=>{const a=new Audio(n+'.mp3');a.preload='auto';a.volume=.8;a.addEventListener('canplaythrough',()=>{A[n]=a},{once:true});a.addEventListener('error',()=>{delete A[n]},{once:true})});
 const snd=n=>{if(!on)return;if(A[n]){try{const c=A[n].cloneNode();c.volume=A[n].volume;c.play().catch(()=>{});return}catch(e){}}if(S[n])try{S[n]()}catch(e){}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button:not(:disabled)'))snd('click')},true);
 window.fx=g=>setTimeout(()=>snd(g?'ok':'low'),90);window.snd=snd;
