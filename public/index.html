@@ -434,10 +434,8 @@ S.adv=S.win;S.elim=S.low;S.fade=S.click;
 const CF=['click','ok','low','chest','medal','win','stamp','adv','elim','fade'],A={};
 CF.forEach(n=>{const a=new Audio(n+'.mp3');a.preload='auto';a.volume=.8;a.addEventListener('canplaythrough',()=>{A[n]=a},{once:true});a.addEventListener('error',()=>{delete A[n]},{once:true})});
 const snd=n=>{if(!on)return;if(A[n]){try{const c=A[n].cloneNode();c.volume=A[n].volume;c.play().catch(()=>{});return}catch(e){}}if(S[n])try{S[n]()}catch(e){}};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button:not(:disabled)'))snd('click')},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button:not(:disabled)'))snd(e.target.closest('button').classList.contains('pm')?'fade':'click')},true);
 window.fx=g=>setTimeout(()=>snd(g?'ok':'low'),90);window.snd=snd;
-/* El fade suena al cambiar de sección o sala (no en cada actualización de la misma pantalla). */
-let scr='';['login','home','online','onlineMenu','setup','infoView','thanksView','lobbyView','board','drawView','bracket','tnIntro','resView','podium'].forEach(n=>{const o=window[n];if(typeof o!=='function')return;const k=n=='online'?'onlineMenu':n;window[n]=function(){if(scr!==k){scr=k;snd('fade')}return o.apply(this,arguments)}});
 const _r=res;res=function(e,t,m,g,nb){snd(nb&&nb.length?'medal':e=='🎁'?'chest':e=='💪'?'low':'ok');_r(e,t,m,g,nb)};
 const _e=end;end=function(){if(Date.now()-le>3000){le=Date.now();snd('win')}_e()};
 const tb=document.createElement('button');tb.id='snd';
@@ -470,7 +468,7 @@ mk(d,'small','','Nombre');mk(d,'b','',nm);mk(d,'small','',guest?'Ingreso como in
 mk(c,'div','mrz',pad('P<MEE<<'+(az(nm).replace(/<+/g,'')?az(nm):'JUGADOR')));mk(c,'div','mrz',pad('R'+new Date(ts).toISOString().slice(0,10).replace(/-/g,'')+'<<'+hs(nm).toUpperCase()));
 mk(c,'div','stamp','Mente en Equipo');mk(o,'div','wmsg','Hola, '+nm);mk(o,'p','whint','Toca para continuar');
 document.body.appendChild(o);let fin=0;const tms=[],kh=()=>go();
-const go=()=>{if(fin)return;fin=1;tms.forEach(clearTimeout);document.removeEventListener('keydown',kh);home();const mh=document.querySelector('.mas.hold');if(mh)mh.classList.remove('hold');o.classList.add('out');setTimeout(()=>o.remove(),800)};
+const go=()=>{if(fin)return;fin=1;tms.forEach(clearTimeout);window.snd&&snd('fade');document.removeEventListener('keydown',kh);home();const mh=document.querySelector('.mas.hold');if(mh)mh.classList.remove('hold');o.classList.add('out');setTimeout(()=>o.remove(),800)};
 o.onclick=go;document.addEventListener('keydown',kh);
 tms.push(setTimeout(()=>window.snd&&snd('stamp'),1550),setTimeout(go,3800))}
 /* ---------- PERSONAJE DE BIENVENIDA ---------- */
