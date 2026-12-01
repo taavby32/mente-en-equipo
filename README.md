@@ -620,6 +620,18 @@ Estos archivos **no están cubiertos por la licencia MIT**. Cada uno conserva la
 |---|---|---|---|
 | (musica-login.mp3) | "Celebrating the Christmass (countdown)" de amaksi, vía Pixabay | [Página de la pista](https://pixabay.com/es/music/navidad-celebrating-the-christmass-countdown-126957/), descargada el 1 de diciembre de 2026 | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
 
+### 16.2 Efectos de sonido
+
+| Archivo | Para qué se usa | Fuente | Derechos |
+|---|---|---|---|
+| `stamp.mp3` | Sello del pasaporte | Sonido del videojuego *Papers, Please* (Lucas Pope), obtenido en [MyInstants](https://www.myinstants.com/es/instant/papers-please-stamp-70936/) | Todos los derechos reservados a sus titulares |
+| `click.mp3` | Botones normales | Sonido de interfaz de Xbox (Microsoft), obtenido en [MyInstants](https://www.myinstants.com/es/instant/xbox-series-select-20850/) | Todos los derechos reservados a sus titulares |
+| `fade.mp3` | Botones grandes del menú y pasaporte | "Swooshing", sonido del videojuego *Flappy Bird* (Dong Nguyen), obtenido en [MyInstants](https://www.myinstants.com/es/instant/flappy-birds-swooshing/) | Todos los derechos reservados a sus titulares |
+
+Estos tres efectos **no están incluidos en la licencia MIT** y no pertenecen al autor de este proyecto. Se usan en un proyecto educativo y sin fines de lucro. Si eres titular de alguno y prefieres que se retire, abre un *issue* en este repositorio y se quitará.
+
+Los demás efectos del juego (aciertos, errores, cofres, medallas) se generan con el propio
+
 
 Con mucho cariño, gracias por estar aquí.
 
