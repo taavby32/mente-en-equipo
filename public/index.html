@@ -251,7 +251,8 @@ const sid=s=>String(s).replace(/[^\w\-.~:@+]/g,'_');
 const hs=s=>{let h=5381;for(const ch of s)h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const store={get(){try{return JSON.parse(localStorage.getItem('mee_users')||'{}')}catch(e){return{}}},set(u){try{localStorage.setItem('mee_users',JSON.stringify(u))}catch(e){}}};
 function bar(){const b=$('#bar');b.innerHTML='';if(!user)return;mk(b,'span','',`👤 ${user}`);const r=mk(b,'span','');mk(r,'button','b g sm','Inicio',()=>home());mk(r,'button','b g sm','Salir',()=>login())}
-function leaveRoom(){if(lob&&sock)sock.emit('room:leave');lob=null;D=null;PL=[];ON=0;busy=0}
+let away=0;
+function leaveRoom(){if(lob&&sock)sock.emit('room:leave');lob=null;D=null;PL=[];ON=0;busy=0;away=1}
 
 function login(){clr();tint(-1);leaveRoom();user=null;bar();document.body.classList.add('lg');lgv();
 app.innerHTML=`<div class="lgc"><div class="art"><svg viewBox="0 0 340 210" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f7d"/><stop offset="1" stop-color="#8f56d9"/></linearGradient></defs><rect width="340" height="210" fill="url(#sk)"/><g fill="#8fb4e8" opacity=".85"><ellipse cx="60" cy="60" rx="50" ry="16"/><ellipse cx="290" cy="40" rx="46" ry="14"/><ellipse cx="250" cy="150" rx="60" ry="16"/></g><polygon points="0,210 70,110 130,170 190,70 270,170 310,120 340,160 340,210" fill="#4a2c93"/><polygon points="0,210 40,150 100,200 160,140 230,210" fill="#35206f"/><g><ellipse cx="110" cy="55" rx="22" ry="28" fill="#f3c78a"/><rect x="102" y="86" width="16" height="10" fill="#8a5a9e"/><ellipse cx="250" cy="90" rx="14" ry="18" fill="#f3c78a"/><rect x="245" y="110" width="10" height="7" fill="#8a5a9e"/></g></svg></div><div class="pn"><div class="chev"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#20242c" stroke-width="3" stroke-linecap="round"/></svg></div><h2>Inicia sesión</h2><input id="lu" maxlength="16" autocomplete="username" placeholder="Usuario" aria-label="Usuario"><input id="lp" type="password" maxlength="8" inputmode="numeric" autocomplete="current-password" placeholder="PIN (4 a 8 dígitos)" aria-label="PIN"><p id="lm"></p><button class="lbtn" id="le">Entrar</button><div class="lk"><button class="lnk" id="lc">Crear cuenta</button><button class="lnk" id="lg">Entrar como invitado</button></div></div></div><p class="note">Maqueta de práctica: las cuentas se guardan solo en este dispositivo.</p>`;
@@ -291,15 +292,15 @@ const PID=(()=>{try{let p=sessionStorage.getItem('mee_pid');if(!p){p=Math.random
 const net=(ev,d,cb)=>{if(sock&&sock.connected)sock.emit(ev,d,cb);else if(cb)cb({error:'Sin conexión con el servidor.'})};
 function conn(){if(sock)return sock;if(typeof io==='undefined')return null;
 sock=SERVER_URL?io(SERVER_URL,{auth:{pid:PID}}):io({auth:{pid:PID}});me={id:PID};
-sock.on('state',s=>{D=s;PL=s.players;lob=s.code;ON=1;orender()});
+sock.on('state',s=>{if(away)return;D=s;PL=s.players;lob=s.code;ON=1;orender()});
 sock.on('connect',()=>{if(lob)sock.emit('room:rejoin',{code:lob},r=>{if(r&&r.error)home()})});
 return sock}
 function online(){clr();leaveRoom();app.innerHTML='';
 if(!conn()){mk(app,'h1','','Online');mk(app,'p','mut','El modo online no está disponible porque no se pudo cargar el servidor. Puedes jugar en modo offline.');mk(app,'button','b full','Volver',()=>home());return}
 onlineMenu()}
 
-function createRoom(lv){net('room:create',{name:user,lv},r=>{if(!r||r.error)oer.textContent=(r&&r.error)||'No se pudo crear la sala.'})}
-function joinRoom(code,er){if(code.length!=4)return er.textContent='Escribe el código de 4 letras.';net('room:join',{code,name:user},r=>{if(!r||r.error)er.textContent=(r&&r.error)||'No se pudo unir.'})}
+function createRoom(lv){away=0;net('room:create',{name:user,lv},r=>{if(!r||r.error)oer.textContent=(r&&r.error)||'No se pudo crear la sala.'})}
+function joinRoom(code,er){if(code.length!=4)return er.textContent='Escribe el código de 4 letras.';away=0;net('room:join',{code,name:user},r=>{if(!r||r.error)er.textContent=(r&&r.error)||'No se pudo unir.'})}
 const startOnline=()=>net('game:start',{});
 function orender(){if(!D)return;if(D.phase!='lobby'&&busy)return;clr();
 if(D.phase=='lobby')return lobbyView();
