@@ -605,7 +605,8 @@ Abre 4 pestañas del mismo navegador (cada una es un jugador distinto), crea la 
 
 **Antes de reutilizar o publicar tu versión:**
 
-- Revisa la licencia del repositorio. Si no hay un archivo `LICENSE`, el código técnicamente tiene todos los derechos reservados; el autor puede añadir una licencia (por ejemplo MIT) para permitir su reutilización de forma explícita.
-- La música, los efectos, los fondos y el logo pueden tener derechos de autor distintos a los del código. Usa los tuyos o material con licencia libre.
+- Este proyecto es sin fines de lucro y está hecho para que otras personas puedan usarlo, aprender de él y crear su propia versión.
+- El **código** se publica bajo licencia **MIT** (ver el archivo `LICENSE`): puedes copiarlo, modificarlo y compartirlo, conservando el aviso de autoría.
+- Los fondos, la música, los efectos y el logo **no están cubiertos por esa licencia** y pueden tener derechos distintos. Usa los tuyos o material con licencia libre.
 
 Con mucho cariño, gracias por estar aquí.
