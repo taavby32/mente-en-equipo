@@ -147,6 +147,16 @@ body:has(.hmw) #bar .b,body:has(.stp) #bar .b{color:#fff;border-color:rgba(255,2
 .hmw .slot.empty{background:rgba(8,10,20,.5);border-color:rgba(255,255,255,.45);color:#fff}.hmw .slot.empty small{color:rgba(255,255,255,.85)}
 .hmw>.gbtn{background:#fff;color:#14181f}
 .stp>h1,.stp>p,.hmw>.hh,.hmw>.hsub,.hmw>.lnk{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+
+.carta p,.carta h2{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.carta p{margin:0 0 16px;font-size:17px;line-height:1.6;max-width:62ch}
+.carta h2{font-size:22px;margin:0 0 12px}.carta h2.esp{margin-top:36px}
+.carta a{color:#fff;font-weight:700;word-break:break-all}.carta a:focus-visible{outline:3px solid var(--fo);outline-offset:2px}
+.carta .firma{font-weight:700;margin-top:24px}
+.carta .plist{margin:6px 0 22px}
+
+.ftr{text-align:center;font-size:13px;color:var(--mut);margin:0;padding:0 56px 4px}
+body:has(.px) .ftr{color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.5)}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap">
 </head>
 <body><div class="bgo" aria-hidden="true"></div><div class="bgf" aria-hidden="true"></div><div class="lbg" aria-hidden="true"><video id="lv" src="fondo-login.mp4" poster="fondo-login.jpg" muted loop playsinline preload="auto"></video></div><div class="hbg" aria-hidden="true"><video id="hv" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline preload="auto"></video></div><div id="bar"></div><div id="app"></div>
@@ -204,6 +214,7 @@ function end(){clr();tint(-1);const f=S.pts/S.max,s=f>=.85?3:f>=.65?2:f>=.4?1:0;
 app.innerHTML=`<h1>🏁 ¡Llegaron a la meta!</h1><div class="card"><div class="stars">${'⭐'.repeat(s)||'🌱'}</div><h2 style="text-align:center">${S.pts} de ${S.max} puntos</h2><p style="text-align:center">${S.got.map(i=>BD[i].e).join(' ')||'Sin medallas todavía: ¡prueben otra ronda!'}</p></div>
 <div class="card"><h3>Retos superados por área</h3><ul>${AR.map((a,i)=>`<li>${a.e} ${a.n}: ${S.st[i].ok}/${S.st[i].n}</li>`).join('')}</ul>
 <h3>Aporte de cada jugador</h3><ul>${S.pl.map((p,i)=>`<li>${esc(p)}: ${S.pp[i]} pts</li>`).join('')}</ul></div>
+<div class="card"><p style="text-align:center;margin:0"><b>💜 ¡Gracias por jugar!</b><br><span class="mut">Cada punto fue un logro de todo el equipo.</span></p></div>
 <button class="b full" onclick="setup()">Jugar de nuevo</button>`}
 
 /* ---------- RETOS ---------- */
@@ -275,16 +286,34 @@ return `<svg class="pbg" viewBox="0 0 160 80" preserveAspectRatio="xMidYMax slic
 function home2(){app.innerHTML='';const w=mk(app,'div','px');
 const u=mk(w,'div','puser');mk(u,'span','','\u{1F9D1}\u200d\u{1F680}');mk(u,'span','',user);
 const c=mk(w,'div','pc');mk(c,'h1','ptitle','Mente en Equipo');const m=mk(c,'div','pmenu');
-[['Online',()=>online()],['Offline',()=>setup()],['M\u00e1s info',()=>infoView()],['Salir',()=>login()]].forEach(([t,f])=>mk(m,'button','pm',t,f));
+[['Online',()=>online()],['Offline',()=>setup()],['Palabras del creador',()=>thanksView()],['Salir',()=>login()]].forEach(([t,f])=>mk(m,'button','pm',t,f));
 mk(c,'p','phint','Usa \u2191 \u2193 y Enter para elegir.');
 w.onkeydown=e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.preventDefault();const b=[...m.children],i=b.indexOf(document.activeElement);b[(i+(e.key=='ArrowDown'?1:-1)+b.length)%b.length].focus()};
-mascot(w);m.children[0].focus();bgv()}
+mascot(w);mk(w,'p','ftr','Hecho con amor por taavby32');m.children[0].focus();bgv()}
 function lgv(){const v=$('#lv');if(!v||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;v.muted=true;setTimeout(()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})},50)}
 function bgv(){const v=$('#hv');if(!v||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;v.muted=true;setTimeout(()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})},50)}
 
 function infoView(){app.innerHTML='';const w=mk(app,'div','px');
 const c=mk(w,'div','pc pinfo');mk(c,'h1','ptitle','M\u00e1s info');mk(c,'p','pp','Cada reto entrena un \u00e1rea distinta. Ganen puntos en equipo y desbloqueen medallas.');
 const l=mk(c,'div','plist');AR.forEach(a=>{const r=mk(l,'div','pitem');mk(r,'span','pe',a.e);const t=mk(r,'div','');mk(t,'b','',a.n);mk(t,'small','',a.d)});
+mk(c,'button','pm','Volver',()=>home()).focus()}
+
+/* ---------- PALABRAS DEL CREADOR ---------- */
+function thanksView(){app.innerHTML='';const w=mk(app,'div','px');
+const c=mk(w,'div','pc pinfo carta');mk(c,'h1','ptitle','Unas palabras del creador');
+mk(c,'h2','','¡Qué tal, querido lector!');
+mk(c,'p','','Es de mi agrado que hayas optado por leer esta sección, ya que, la mayoría de las veces, no se le suele dar mucha importancia. Pero bueno, te explicaré el motivo de este trabajo.');
+mk(c,'p','','Este proyecto está enfocado en la accesibilidad y comodidad del público en general. Para ello, consideré oportuno elaborar una página web en la que se puedan abordar y reforzar diferentes áreas como lo son:');
+const l=mk(c,'div','plist');AR.forEach(a=>{const r=mk(l,'div','pitem');mk(r,'span','pe',a.e);const t=mk(r,'div','');mk(t,'b','',a.n);mk(t,'small','',a.d)});
+mk(c,'p','','Esta web fue creada sin fines de lucro (como si fuera a monetizarla, jaja) y, sobre todo, con el mayor cariño del mundo. De hecho, es la primera vez que desarrollo una página web de este tipo, por lo que representa una experiencia bastante especial para mí.');
+mk(c,'p','','Si alguien desea utilizar este proyecto como referencia, copiar alguna idea o tomarlo como ejemplo para desarrollar algo propio, estaré encantado de compartir mi repositorio de GitHub, así como los archivos necesarios para su elaboración.');
+const g=mk(c,'p','');const a=mk(g,'a','','github.com/taavby32/mente-en-equipo');a.href='https://github.com/taavby32/mente-en-equipo';a.target='_blank';a.rel='noopener noreferrer';
+mk(c,'p','','Finalmente, muchas gracias por visitar esta sección y, sobre todo, por dedicar parte de tu tiempo a conocer este humilde espacio.');
+mk(c,'p','','Con mucho cariño, gracias por estar aquí. <3');
+mk(c,'h2','esp','Un agradecimiento especial');
+mk(c,'p','','Me gustaría dedicar un espacio de agradecimiento a los dos grandes amores de mi vida: a mi madre, que desde el cielo me cuida y me acompaña; y a mi segunda madre, quien estuvo a mi lado cuando el faro de mi vida permanecía apagado. A ella y a mí nos ha tocado seguir recorriendo este camino, atravesando juntos este largo túnel llamado vida, sin saber qué tan cerca se encuentra el final.');
+mk(c,'p','','A ambas, gracias por ser mi pasado, mi presente y mi futuro. Pase lo que pase, prometo que seguiré esforzándome por convertirme en la mejor versión de mí mismo, mientras la vida me permita seguir escribiendo mi historia y la nuestra.');
+mk(c,'p','firma','Con amor, tu querido Trinchudo.');
 mk(c,'button','pm','Volver',()=>home()).focus()}
 
 let sock=null,oer=null;
@@ -362,11 +391,33 @@ const go=()=>{if(fin)return;fin=1;tms.forEach(clearTimeout);document.removeEvent
 o.onclick=go;document.addEventListener('keydown',kh);
 tms.push(setTimeout(()=>window.snd&&snd('stamp'),1550),setTimeout(go,3800))}
 /* ---------- PERSONAJE DE BIENVENIDA ---------- */
-const MSG=['Elige cómo quieres jugar.','Cada reto entrena un área distinta: memoria, atención, lenguaje, orientación y funciones ejecutivas.','Los puntos son del equipo, así que ayúdense entre todos.','Los cofres 🎁 dan 10 puntos.','Con los puntos del equipo se desbloquean medallas.'];
+const MSG=['Elige cómo quieres jugar.',
+'Esta página está hecha por taav, estudiante de psicología.',
+'Cada reto entrena un área distinta: memoria, atención, lenguaje, orientación y funciones ejecutivas.',
+'Los puntos son del equipo, así que ayúdense entre todos.',
+'Los cofres 🎁 dan 10 puntos.',
+'Con los puntos del equipo se desbloquean medallas.',
+'La memoria de trabajo es la que usas para recordar un número mientras lo marcas.',
+'La atención selectiva te deja enfocarte en algo e ignorar todo lo demás.',
+'El reto de colores se parece al efecto Stroop: nombrar el color de la tinta cuesta más cuando la palabra dice otro color.',
+'Las funciones ejecutivas incluyen planificar, controlar impulsos y cambiar de tarea.',
+'La orientación espacial es la capacidad de ubicarte y moverte en el espacio.',
+'Dormir bien ayuda a que el cerebro consolide lo que aprendiste.',
+'Hacer pausas cortas ayuda a mantener la atención.',
+'Equivocarse es parte de aprender, ¡sigan intentando!',
+'Jugar en equipo es más divertido: pregunten, aconsejen y celebren juntos.',
+'Este juego es recreativo y educativo; no reemplaza una evaluación profesional.'];
 function mascot(w){let i=0;const r=mk(w,'div','mas'+(document.querySelector('.wl')?' hold':''));
 const bt=mk(r,'button','mcb');bt.setAttribute('aria-label','Hablar con el personaje');
 bt.insertAdjacentHTML('beforeend','<svg viewBox="0 0 130 124" aria-hidden="true"><g stroke="#a3195b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 78Q6 86 8 98" fill="none" stroke-width="6"/><circle cx="8" cy="99" r="6" fill="#f3a8c0"/><g class="arm"><path d="M100 74Q116 66 116 48" fill="none" stroke-width="6"/><circle cx="116" cy="45" r="6.5" fill="#f3a8c0"/></g><ellipse cx="44" cy="113" rx="12" ry="6" fill="#a3195b"/><ellipse cx="76" cy="113" rx="12" ry="6" fill="#a3195b"/><path d="M60 20C36 10 12 26 16 50C6 62 12 84 30 88C36 104 58 108 62 100C66 108 88 104 94 88C112 84 118 62 104 50C108 26 84 10 60 20Z" fill="#f3a8c0"/><path d="M60 22C56 38 64 48 60 58M36 40C44 42 46 50 42 54M84 40C76 42 74 50 78 54" fill="none" stroke-width="2.5"/></g><g class="eyes"><ellipse cx="48" cy="68" rx="5" ry="6.5" fill="#14181f"/><ellipse cx="72" cy="68" rx="5" ry="6.5" fill="#14181f"/><circle cx="49.6" cy="65.6" r="1.8" fill="#fff"/><circle cx="73.6" cy="65.6" r="1.8" fill="#fff"/></g><path d="M52 80Q60 88 68 80" fill="none" stroke="#14181f" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="79" rx="5" ry="3.5" fill="#e8718f" opacity=".55"/><ellipse cx="82" cy="79" rx="5" ry="3.5" fill="#e8718f" opacity=".55"/></svg>');
 const sb=mk(r,'div','sb');sb.setAttribute('role','status');mk(sb,'b','','¡Hola, '+user+'!');const tx=mk(sb,'span','',MSG[0]);
-bt.onclick=()=>{i=(i+1)%MSG.length;tx.textContent=MSG[i];bt.classList.remove('hop');void bt.offsetWidth;bt.classList.add('hop')}}
+const red=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const say=()=>{let n=i;while(n==i)n=R(MSG.length);i=n;tx.textContent=MSG[i];
+bt.classList.remove('hop');void bt.offsetWidth;bt.classList.add('hop');
+if(!red){sb.style.animation='none';void sb.offsetWidth;sb.style.animation='fin .5s ease both'}};
+bt.onclick=say;
+/* cada ~9 s el personaje salta y dice una frase al azar, sin tocarlo */
+sb.setAttribute('aria-live','off');
+const iv=I(()=>{if(!r.isConnected){clearInterval(iv);return}if(document.querySelector('.wl')||document.hidden)return;say()},9000)}
 login();
 </script></body></html>
