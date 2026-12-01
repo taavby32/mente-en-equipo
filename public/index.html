@@ -157,6 +157,23 @@ body:has(.hmw) #bar .b,body:has(.stp) #bar .b{color:#fff;border-color:rgba(255,2
 
 .ftr{text-align:center;font-size:13px;color:var(--mut);margin:0;padding:0 56px 4px}
 body:has(.px) .ftr{color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+
+body:has(.trn) .bgo{display:block}
+body:has(.trn) #app{position:relative;z-index:1}
+body:has(.trn) #bar{color:#fff}body:has(.trn) #bar .b{color:#fff;border-color:rgba(255,255,255,.55)}
+.trn>h1{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5);margin:8px 0 12px}
+.trn>.gbtn{display:block;background:#fff;color:#14181f}
+.trn .pcard p{margin:6px 0}.trn .em2{font-size:20px;font-weight:800;margin:6px 0;word-break:break-word}
+.lr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--ln);font-size:15px}
+.prow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);font-size:20px}
+.dr>.pcard,.dly{animation:fin .6s ease both}
+.rs{text-align:center}.rbig{font-size:72px}
+.adv .rbig{animation:pop .8s cubic-bezier(.3,1.4,.5,1) both}
+.elim{animation:shk .5s ease}.elim .rbig{animation:drp 1.1s ease .5s both}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes drp{0%{transform:scale(1.8);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:translateY(8px) rotate(14deg);filter:grayscale(1);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.dr>.pcard,.dly,.adv .rbig,.elim,.elim .rbig{animation:none}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap">
 </head>
 <body><div class="bgo" aria-hidden="true"></div><div class="bgf" aria-hidden="true"></div><div class="lbg" aria-hidden="true"><video id="lv" src="fondo-login.mp4" poster="fondo-login.jpg" muted loop playsinline preload="auto"></video></div><div class="hbg" aria-hidden="true"><video id="hv" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline preload="auto"></video></div><div id="bar"></div><div id="app"></div>
@@ -328,33 +345,75 @@ function online(){clr();leaveRoom();app.innerHTML='';
 if(!conn()){mk(app,'h1','','Online');mk(app,'p','mut','El modo online no está disponible porque no se pudo cargar el servidor. Puedes jugar en modo offline.');mk(app,'button','b full','Volver',()=>home());return}
 onlineMenu()}
 
-function createRoom(lv){away=0;net('room:create',{name:user,lv},r=>{if(!r||r.error)oer.textContent=(r&&r.error)||'No se pudo crear la sala.'})}
+function createRoom(lv,mode){away=0;net('room:create',{name:user,lv,mode:mode?'torneo':'team'},r=>{if(!r||r.error)oer.textContent=(r&&r.error)||'No se pudo crear la sala.'})}
 function joinRoom(code,er){if(code.length!=4)return er.textContent='Escribe el código de 4 letras.';away=0;net('room:join',{code,name:user},r=>{if(!r||r.error)er.textContent=(r&&r.error)||'No se pudo unir.'})}
 const startOnline=()=>net('game:start',{});
-function orender(){if(!D)return;if(D.phase!='lobby'&&busy)return;clr();
-if(D.phase=='lobby')return lobbyView();
+function orender(){if(!D)return;if(D.phase=='torneo'&&tb)return;if(D.phase!='lobby'&&busy)return;clr();
+if(D.phase=='lobby')return lobbyView();if(D.phase=='torneo')return tnRender();
 S=JSON.parse(JSON.stringify(D));S.pl=S.order.map(o=>o.name);
 if(D.phase=='end')return end();
 board();
 if(S.order[S.t%S.pl.length].id!=me.id){const cd=app.querySelector('.card');cd.innerHTML='';mk(cd,'h2','',`Turno de ${S.pl[cur()]}`);mk(cd,'p','mut','Está resolviendo su reto. Ayúdale a pensar y espera tu turno.')}}
 
-let selLv=0;const AV=['🧑‍🚀','🦊','🐼','🦉','🐙','🐸'];
+let selLv=0,selMode=0,tb=0,tseen={},tdr=null;const AV=['🧑‍🚀','🦊','🐼','🦉','🐙','🐸'];
 function onlineMenu(){app.innerHTML='';const w=mk(app,'div','hmw'),hero=mk(w,'div','hero');mk(hero,'div','avatar','🌐');mk(hero,'div','uname','Sala online');mk(hero,'p','hsub','Juega con tu equipo, cada quien en su dispositivo');
 const stt=mk(hero,'p','hsub',sock.connected?'':'Conectando con el servidor… la primera vez puede tardar unos segundos.');if(!sock.connected)sock.once('connect',()=>stt.textContent='');
-const a=mk(w,'div','pcard');mk(a,'h3','hh','Crear sala');const r=mk(a,'div','chips');
+const a=mk(w,'div','pcard');mk(a,'h3','hh','Crear sala');mk(a,'h3','hh','Modo');const mr=mk(a,'div','chips'),mn=mk(a,'p','hsub',''),md=()=>mn.textContent=selMode?'Torneo relámpago: 4 o 5 jugadores, semifinales, final y repechaje. Se juega 1 contra 1.':'Equipo: todos suman al mismo marcador.';md();['Equipo','Torneo relámpago'].forEach((t,i)=>mk(mr,'button','opt'+(i==selMode?' sel':''),t,()=>{selMode=i;[...mr.children].forEach((x,j)=>x.classList.toggle('sel',j==i));md()}));mk(a,'h3','hh','Dificultad');const r=mk(a,'div','chips');
 LV.forEach((l,i)=>mk(r,'button','opt'+(i==selLv?' sel':''),l,()=>{selLv=i;[...r.children].forEach((x,j)=>x.classList.toggle('sel',j==i))}));
-mk(a,'button','gbtn full2','Crear sala',()=>createRoom(selLv));
+mk(a,'button','gbtn full2','Crear sala',()=>createRoom(selLv,selMode));
 const c=mk(w,'div','pcard');mk(c,'h3','hh','Unirme con un código');const inp=mk(c,'input');inp.placeholder='ABCD';inp.maxLength=4;inp.setAttribute('aria-label','Código de la sala');const er=mk(c,'p','hsub','');mk(c,'button','gbtn full2','Unirme',()=>joinRoom(inp.value.trim().toUpperCase(),er));
 oer=mk(w,'p','hsub','');mk(w,'button','lnk','← Volver al inicio',()=>home())}
 function lobbyView(){app.innerHTML='';const w=mk(app,'div','hmw'),isH=D.host==me.id,top=mk(w,'div','hero');
 mk(top,'p','hsub','Código de la sala');mk(top,'div','code',lob);
 const cp=mk(top,'button','gbtn','Copiar código',()=>{try{navigator.clipboard.writeText(lob).then(()=>cp.textContent='¡Copiado!').catch(()=>cp.textContent='Anótalo: '+lob)}catch(e){cp.textContent='Anótalo: '+lob}});
-mk(top,'p','hsub',`Dificultad ${LV[D.lv]}, ${BASE[D.lv]} puntos por reto`);
+const tr=D.mode=='torneo';mk(top,'p','hsub',(tr?'🏆 Torneo relámpago · ':'')+`Dificultad ${LV[D.lv]}, ${BASE[D.lv]} puntos por reto`);
 mk(w,'h3','hh',`Equipo (${PL.length})`);const g=mk(w,'div','slots');
-for(let i=0;i<Math.max(6,PL.length);i++){const p=PL[i],s=mk(g,'div','slot'+(p?'':' empty'));
+for(let i=0;i<Math.max(tr?5:6,PL.length);i++){const p=PL[i],s=mk(g,'div','slot'+(p?'':' empty'));
 if(p){mk(s,'span','sa',AV[i%AV.length]);mk(s,'b','',p.name);mk(s,'small','',(p.id==D.host?'👑 Anfitrión':'Jugador')+(p.id==me.id?', tú':''))}else{mk(s,'span','sa','＋');mk(s,'small','','Esperando…')}}
-if(isH){let se;const b=mk(w,'button','gbtn full2','Empezar partida',()=>net('game:start',{},r=>{if(r&&r.error&&se)se.textContent=r.error}));se=mk(w,'p','hsub','');if(!PL.length)b.disabled=true}else mk(w,'p','hsub','Esperando a que el anfitrión empiece…');
+if(isH){let se;const b=mk(w,'button','gbtn full2',tr?'Empezar torneo':'Empezar partida',()=>net('game:start',{},r=>{if(r&&r.error&&se)se.textContent=r.error}));se=mk(w,'p','hsub','');if(!PL.length)b.disabled=true;if(tr)mk(w,'p','hsub','Se necesitan 4 o 5 jugadores. Con 5, uno queda de reserva y juega por el 3.er puesto.')}else mk(w,'p','hsub','Esperando a que el anfitrión empiece…');
 mk(w,'button','lnk','Salir de la sala',()=>home())}
+
+/* ---------- TORNEO RELÁMPAGO ---------- */
+const TE={S1:'⚔️',S2:'⚔️',F:'🏆',R:'🔁',T:'🥉'};
+function tnMsg(tn,m,w){const k=m.id,f=tn.five;
+if(k[0]=='S')return w?['🚀','¡Avanzas a la final!','Ganaste la semifinal. Espera a tu rival de la final.']:['💥','¡Eliminado de la final!','Perdiste la semifinal, pero aún juegas el '+(f?'repechaje.':'duelo por el 3.er puesto.')];
+if(k=='F')return w?['🏆','¡CAMPEÓN!','Ganaste el Torneo Relámpago.']:['🥈','¡Subcampeón!','Perdiste la final, pero llegaste muy lejos.'];
+if(k=='R'&&f)return w?['⚡','¡Sigues en carrera!','Ganaste el repechaje. Ahora juegas contra la reserva por el 3.er puesto.']:['💥','Eliminado','Quedas en 5.º lugar.'];
+return w?['🥉','¡Tercer lugar!','Ganaste el duelo por el 3.er puesto.']:['💥','Cuarto lugar','Perdiste el duelo por el 3.er puesto.']}
+function tnRender(){tint(-1);const tn=D.tn;if(!tn)return;
+const dn=Object.values(tn.matches).find(m=>m.state=='done'&&m.p.includes(me.id)&&!tseen[tn.draw+m.id]);
+const mm=Object.values(tn.matches).find(m=>m.p.includes(me.id)&&(m.state=='ready'||m.state=='play'));
+if(tdr!=D.code+tn.draw)return drawView(tn);
+if(dn)return resView(tn,dn);
+if(tn.done)return podium(tn);
+if(mm&&mm.state=='play'&&mm.res[me.id].length<mm.seq.length)return tnIntro(tn,mm);
+bracket(tn,mm)}
+function drawView(tn){app.innerHTML='';const w=mk(app,'div','trn'),nm=id=>tn.names[id];mk(w,'h1','','🎲 Sorteo de llaves');const l=mk(w,'div','dr');
+['S1','S2'].forEach((k,i)=>{const m=tn.matches[k],c=mk(l,'div','pcard');c.style.animationDelay=(.8+i*1.2)+'s';mk(c,'b','',m.label);mk(c,'div','em2',nm(m.p[0])+' vs '+nm(m.p[1]))});
+if(tn.five){const c=mk(l,'div','pcard');c.style.animationDelay='3.2s';mk(c,'b','','🪑 Reserva');mk(c,'div','em2',nm(tn.reserve));mk(c,'small','mut','Espera su turno y juega por el 3.er puesto.')}
+const b=mk(w,'button','gbtn full2 dly','Ver llaves',()=>{tdr=D.code+tn.draw;tnRender()});b.style.animationDelay=(tn.five?4.4:3.2)+'s'}
+function bracket(tn,mm){app.innerHTML='';const w=mk(app,'div','trn'),M=tn.matches,nm=id=>id?tn.names[id]:'¿?';mk(w,'h1','','🏆 Torneo relámpago');
+const st=mk(w,'div','pcard');
+if(mm){const rv=mm.p[0]==me.id?mm.p[1]:mm.p[0];mk(st,'h2','',mm.label);mk(st,'p','','Tú vs '+nm(rv));
+if(mm.state=='ready'){if(mm.ready[me.id])mk(st,'p','mut','⏳ Esperando al rival…');else{mk(st,'p','mut',mm.ready[rv]?'✅ Tu rival ya está listo.':'Tu rival aún no está listo.');mk(st,'button','gbtn full2','¡Listo!',()=>net('tn:ready',{}))}}
+else mk(st,'p','mut',`⏳ Terminaste tus retos (${mm.score[me.id]} pts). Esperando a que tu rival termine… (${mm.score[rv]} pts)`)}
+else{const wt=Object.values(M).find(m=>m.state=='wait'&&m.p.includes(me.id));
+mk(st,'h2','',wt?(tn.reserve==me.id?'🪑 Eres la reserva':'⏳ Esperando rival'):'Tu torneo terminó');
+mk(st,'p','mut',wt?(tn.reserve==me.id?'Cuando termine el repechaje juegas contra su ganador por el 3.er puesto.':'Tu rival se define cuando termine el otro partido.'):'Esperando a que terminen los demás partidos…')}
+const ls=mk(w,'div','pcard');mk(ls,'h3','hh','Llaves');
+tn.order.forEach(k=>{const m=M[k],r=mk(ls,'div','lr');mk(r,'span','',TE[k]+' '+m.label+': '+nm(m.p[0])+' vs '+nm(m.p[1]));mk(r,'b','',m.state=='done'?'🏅 '+nm(m.win)+(m.forfeit?' (abandono)':''):m.state=='play'?'En juego':m.state=='ready'?'Por empezar':'Por definir')})}
+function tnIntro(tn,mm){const k=mm.res[me.id].length,a=mm.seq[k],rv=mm.p[0]==me.id?mm.p[1]:mm.p[0];tint(a);app.innerHTML='';
+const top=mk(app,'div','top'),sc=mk(top,'div','sc');sc.innerHTML='<b>'+mm.score[me.id]+'</b>puntos';
+const t2=mk(top,'div','tr');mk(t2,'span','',mm.label+' · vs '+tn.names[rv]);mk(t2,'span','','Reto '+(k+1)+' de '+mm.seq.length+(k>=5?' (desempate)':''));
+const cd=mk(app,'div','card');mk(cd,'h2','',AR[a].e+' '+AR[a].n);mk(cd,'p','mut',AR[a].d);mk(cd,'p','mut','Marcador: tú '+mm.score[me.id]+' · '+tn.names[rv]+' '+mm.score[rv]);
+mk(cd,'button','b full','Jugar reto',()=>{tb=1;cd.innerHTML='';mk(cd,'h2','',AR[a].e+' '+AR[a].n);const el=mk(cd,'div','');CH[a](D.lv,el,r=>{clr();tb=0;net('tn:result',{r})})})}
+function resView(tn,m){app.innerHTML='';const w=mk(app,'div','trn'),won=m.win==me.id,rv=m.p[0]==me.id?m.p[1]:m.p[0],g=tnMsg(tn,m,won);
+const c=mk(w,'div','pcard rs '+(won?'adv':'elim'));mk(c,'div','big rbig',g[0]);mk(c,'h2','',g[1]);mk(c,'p','',g[2]);
+mk(c,'p','mut',m.forfeit?(won?'Tu rival abandonó la partida.':'Perdiste por abandono.'):tn.names[me.id]+' '+m.score[me.id]+' - '+m.score[rv]+' '+tn.names[rv]);
+mk(c,'button','gbtn full2','Continuar',()=>{tseen[tn.draw+m.id]=1;tnRender()})}
+function podium(tn){app.innerHTML='';const w=mk(app,'div','trn');mk(w,'h1','','🏆 Resultados');const c=mk(w,'div','pcard');
+['🥇','🥈','🥉','4.º','5.º'].forEach((e,i)=>{const id=tn.places[i];if(!id)return;const r=mk(c,'div','prow');mk(r,'span','pe',e);mk(r,'b','',tn.names[id]+(id==me.id?' (tú)':''))});
+mk(w,'button','gbtn full2','Volver al inicio',()=>home())}
 
 const _play=play,_next=next,_end=end;
 play=function(){busy=1;_play()};
