@@ -137,7 +137,10 @@ body:has(.lgc) #app{position:relative;z-index:1;min-height:100dvh;display:flex;f
 body:has(.lgc) .pn{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:24px 22px;box-shadow:0 14px 40px rgba(20,24,31,.18)}
 body:has(.lgc) .pn h2{margin-top:0}
 body:has(.lgc) .note{text-align:center;color:#14181f;text-shadow:0 1px 8px rgba(255,255,255,.7)}
-.wl{background:linear-gradient(rgba(7,7,17,.42),rgba(7,7,17,.58)),#070711 center/cover no-repeat url(fondo-pasaporte.jpg)}
+.wl{background:#070711 center/cover no-repeat url(fondo-pasaporte.jpg)}
+.wl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.wl::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(7,7,17,.42),rgba(7,7,17,.58))}
+@media(prefers-reduced-motion:reduce){.wl video{display:none}}
 .wl .wmsg{color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.55)}
 .wl .whint{color:rgba(255,255,255,.85)}
 .bgo,.bgf{display:none;position:fixed;inset:0;z-index:-1;background:#10131c center/cover no-repeat}
@@ -463,7 +466,9 @@ const b=mk(c,'div','pb');mk(b,'div','pf','🧑‍🚀');const d=mk(b,'div','pd')
 mk(d,'small','','Nombre');mk(d,'b','',nm);mk(d,'small','',guest?'Ingreso como invitado':'Fecha de registro');mk(d,'b','',fecha);
 mk(c,'div','mrz',pad('P<MEE<<'+(az(nm).replace(/<+/g,'')?az(nm):'JUGADOR')));mk(c,'div','mrz',pad('R'+new Date(ts).toISOString().slice(0,10).replace(/-/g,'')+'<<'+hs(nm).toUpperCase()));
 mk(c,'div','stamp','Mente en Equipo');mk(o,'div','wmsg','Hola, '+nm);mk(o,'p','whint','Toca para continuar');
-document.body.appendChild(o);let fin=0;const tms=[],kh=()=>go();
+document.body.appendChild(o);
+if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){const pv=document.createElement('video');pv.src='fondo-pasaporte.mp4';pv.poster='fondo-pasaporte.jpg';pv.muted=true;pv.loop=true;pv.playsInline=true;pv.setAttribute('playsinline','');pv.preload='auto';o.insertBefore(pv,o.firstChild);setTimeout(()=>{const p=pv.play();if(p&&p.catch)p.catch(()=>{})},50)}
+let fin=0;const tms=[],kh=()=>go();
 const go=()=>{if(fin)return;fin=1;tms.forEach(clearTimeout);window.snd&&snd('fade');document.removeEventListener('keydown',kh);home();const mh=document.querySelector('.mas.hold');if(mh)mh.classList.remove('hold');o.classList.add('out');setTimeout(()=>o.remove(),800)};
 o.onclick=go;document.addEventListener('keydown',kh);
 tms.push(setTimeout(()=>window.snd&&snd('stamp'),1550),setTimeout(go,3800))}
