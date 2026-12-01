@@ -27,6 +27,7 @@ Este README explica **todo**: qué hace cada archivo, cómo correrlo en tu compu
 13. [Límites conocidos](#13-límites-conocidos)
 14. [Problemas frecuentes](#14-problemas-frecuentes)
 15. [Créditos y licencia](#15-créditos-y-licencia)
+16. [Créditos de música y efectos de sonido](#16-créditos-de-música-y-efectos-de-sonido)
 
 ---
 
@@ -609,4 +610,16 @@ Abre 4 pestañas del mismo navegador (cada una es un jugador distinto), crea la 
 - El **código** se publica bajo licencia **MIT** (ver el archivo `LICENSE`): puedes copiarlo, modificarlo y compartirlo, conservando el aviso de autoría.
 - Los fondos, la música, los efectos y el logo **no están cubiertos por esa licencia** y pueden tener derechos distintos. Usa los tuyos o material con licencia libre.
 
+## 16. Créditos de música y efectos de sonido
+
+Estos archivos **no están cubiertos por la licencia MIT**. Cada uno conserva la licencia de su autor o de la plataforma de donde se descargó.
+
+### 16.1 Música
+
+| Archivo | Pista y autor | Fuente | Licencia |
+|---|---|---|---|
+| (musica-login.mp3) | "Celebrating the Christmass (countdown)" de amaksi, vía Pixabay | [Página de la pista](https://pixabay.com/es/music/navidad-celebrating-the-christmass-countdown-126957/), descargada el 1 de diciembre de 2026 | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+
+
 Con mucho cariño, gracias por estar aquí.
+
