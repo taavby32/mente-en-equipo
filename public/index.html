@@ -126,9 +126,20 @@ body:has(.px) .puser,body:has(.px) .phint,body:has(.px) .pp,body:has(.px) .pitem
 body:has(.px) .pmenu,body:has(.px) .pm,body:has(.px) .pitem{border-color:rgba(255,255,255,.28)}
 body:has(.px) .pm:hover,body:has(.px) .pm:focus-visible{background:rgba(255,255,255,.12)}
 @media(prefers-reduced-motion:reduce){.hbg video{display:none}}
+.lbg{display:none;position:fixed;inset:0;z-index:-1;background:#bcdde5 center/cover no-repeat url(fondo-login.jpg);overflow:hidden}
+.lbg video{width:100%;height:100%;object-fit:cover;display:block}
+body:has(.lgc) .lbg{display:block}
+@media(prefers-reduced-motion:reduce){.lbg video{display:none}}
+body:has(.lgc) #app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+body:has(.lgc) .pn{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:24px 22px;box-shadow:0 14px 40px rgba(20,24,31,.18)}
+body:has(.lgc) .pn h2{margin-top:0}
+body:has(.lgc) .note{text-align:center;color:#14181f;text-shadow:0 1px 8px rgba(255,255,255,.7)}
+.wl{background:linear-gradient(rgba(7,7,17,.42),rgba(7,7,17,.58)),#070711 center/cover no-repeat url(fondo-pasaporte.jpg)}
+.wl .wmsg{color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.55)}
+.wl .whint{color:rgba(255,255,255,.85)}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap">
 </head>
-<body><div class="hbg" aria-hidden="true"><video id="hv" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline preload="auto"></video></div><div id="bar"></div><div id="app"></div>
+<body><div class="lbg" aria-hidden="true"><video id="lv" src="fondo-login.mp4" poster="fondo-login.jpg" muted loop playsinline preload="auto"></video></div><div class="hbg" aria-hidden="true"><video id="hv" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline preload="auto"></video></div><div id="bar"></div><div id="app"></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 // Dirección del servidor online. Vacío = el mismo servidor que entrega esta página.
@@ -232,7 +243,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem('mee_users')||'{}'
 function bar(){const b=$('#bar');b.innerHTML='';if(!user)return;mk(b,'span','',`👤 ${user}`);const r=mk(b,'span','');mk(r,'button','b g sm','Inicio',()=>home());mk(r,'button','b g sm','Salir',()=>login())}
 function leaveRoom(){if(lob&&sock)sock.emit('room:leave');lob=null;D=null;PL=[];ON=0;busy=0}
 
-function login(){clr();tint(-1);leaveRoom();user=null;bar();document.body.classList.add('lg');
+function login(){clr();tint(-1);leaveRoom();user=null;bar();document.body.classList.add('lg');lgv();
 app.innerHTML=`<div class="lgc"><div class="art"><svg viewBox="0 0 340 210" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f7d"/><stop offset="1" stop-color="#8f56d9"/></linearGradient></defs><rect width="340" height="210" fill="url(#sk)"/><g fill="#8fb4e8" opacity=".85"><ellipse cx="60" cy="60" rx="50" ry="16"/><ellipse cx="290" cy="40" rx="46" ry="14"/><ellipse cx="250" cy="150" rx="60" ry="16"/></g><polygon points="0,210 70,110 130,170 190,70 270,170 310,120 340,160 340,210" fill="#4a2c93"/><polygon points="0,210 40,150 100,200 160,140 230,210" fill="#35206f"/><g><ellipse cx="110" cy="55" rx="22" ry="28" fill="#f3c78a"/><rect x="102" y="86" width="16" height="10" fill="#8a5a9e"/><ellipse cx="250" cy="90" rx="14" ry="18" fill="#f3c78a"/><rect x="245" y="110" width="10" height="7" fill="#8a5a9e"/></g></svg></div><div class="pn"><div class="chev"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#20242c" stroke-width="3" stroke-linecap="round"/></svg></div><h2>Inicia sesión</h2><input id="lu" maxlength="16" autocomplete="username" placeholder="Usuario" aria-label="Usuario"><input id="lp" type="password" maxlength="8" inputmode="numeric" autocomplete="current-password" placeholder="PIN (4 a 8 dígitos)" aria-label="PIN"><p id="lm"></p><button class="lbtn" id="le">Entrar</button><div class="lk"><button class="lnk" id="lc">Crear cuenta</button><button class="lnk" id="lg">Entrar como invitado</button></div></div></div><p class="note">Maqueta de práctica: las cuentas se guardan solo en este dispositivo.</p>`;
 const m=t=>$('#lm').textContent=t,v=()=>[$('#lu').value.trim(),$('#lp').value];
 $('#le').onclick=()=>{const [u,p]=v(),us=store.get();if(!u||!p)return m('Escribe usuario y PIN.');if(us[u]!==hs(p))return m('Usuario o PIN incorrectos.');user=u;welcome(regDate(u))};
@@ -257,6 +268,7 @@ const c=mk(w,'div','pc');mk(c,'h1','ptitle','Mente en Equipo');const m=mk(c,'div
 mk(c,'p','phint','Usa \u2191 \u2193 y Enter para elegir.');
 w.onkeydown=e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.preventDefault();const b=[...m.children],i=b.indexOf(document.activeElement);b[(i+(e.key=='ArrowDown'?1:-1)+b.length)%b.length].focus()};
 mascot(w);m.children[0].focus();bgv()}
+function lgv(){const v=$('#lv');if(!v||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;v.muted=true;setTimeout(()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})},50)}
 function bgv(){const v=$('#hv');if(!v||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;v.muted=true;setTimeout(()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})},50)}
 
 function infoView(){app.innerHTML='';const w=mk(app,'div','px');
