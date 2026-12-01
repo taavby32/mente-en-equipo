@@ -330,11 +330,7 @@ mk(c,'p','','Si alguien desea utilizar este proyecto como referencia, copiar alg
 const g=mk(c,'p','');const a=mk(g,'a','','github.com/taavby32/mente-en-equipo');a.href='https://github.com/taavby32/mente-en-equipo';a.target='_blank';a.rel='noopener noreferrer';
 mk(c,'p','','Finalmente, muchas gracias por visitar esta sección y, sobre todo, por dedicar parte de tu tiempo a conocer este humilde espacio.');
 mk(c,'p','','Con mucho cariño, gracias por estar aquí. <3');
-mk(c,'h2','esp','Un agradecimiento especial');
-mk(c,'p','','Me gustaría dedicar un espacio de agradecimiento a los dos grandes amores de mi vida: a mi madre, que desde el cielo me cuida y me acompaña; y a mi segunda madre, quien estuvo a mi lado cuando el faro de mi vida permanecía apagado. A ella y a mí nos ha tocado seguir recorriendo este camino, atravesando juntos este largo túnel llamado vida, sin saber qué tan cerca se encuentra el final.');
-mk(c,'p','','A ambas, gracias por ser mi pasado, mi presente y mi futuro. Pase lo que pase, prometo que seguiré esforzándome por convertirme en la mejor versión de mí mismo, mientras la vida me permita seguir escribiendo mi historia y la nuestra.');
-mk(c,'p','firma','Con amor, tu querido Trinchudo.');
-mk(c,'button','pm','Volver',()=>home()).focus()}
+mk(c,'button','pm','Volver',()=>home()).focus({preventScroll:true});window.scrollTo(0,0)}
 
 let sock=null,oer=null;
 const PID=(()=>{try{let p=sessionStorage.getItem('mee_pid');if(!p){p=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('mee_pid',p)}return p}catch(e){return Math.random().toString(36).slice(2)}})();
