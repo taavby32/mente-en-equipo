@@ -589,9 +589,19 @@ Abre 4 pestañas del mismo navegador (cada una es un jugador distinto), crea la 
 
 ## 15. Créditos y licencia
 
-- Hecho con amor por **taavby32**.
+### Autoría
+
+- Hecho por **taavby32**.
 - Repositorio: <https://github.com/taavby32/mente-en-equipo>
 - Si quieres usar este proyecto como referencia, copiar ideas o basar el tuyo en él, ¡adelante! Un enlace o una mención al proyecto original se agradece mucho.
+
+### Agradecimientos y fuentes
+
+- **Claude** (asistente de IA de Anthropic): ayudó a programar y diseñar el juego. Las ideas, las decisiones y la revisión final son de taavby32.
+- **François Steinel**: su artículo *"Build lobby based online multiplayer browser games with React and NodeJS"* (26 de junio de 2022) inspiró la idea de salas (lobbies) con un servidor que guarda el estado del juego y se lo envía a todos los jugadores. Este proyecto no copia su código; solo toma esa idea general. Su repositorio de ejemplo: <https://github.com/Mazzzoni/memory-cards>
+- **Node.js**, **Express** y **Socket.IO**: el servidor y la comunicación en tiempo real.
+- **Render** y **GitHub**: publicación y almacenamiento del código.
+- **Hanken Grotesk** (Google Fonts, licencia SIL OFL): tipografía de la página.
 
 **Antes de reutilizar o publicar tu versión:**
 
