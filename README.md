@@ -2,7 +2,7 @@
 
 Juego web cooperativo para ejercitar cinco áreas cognitivas en equipo. Funciona en el celular y en la computadora, se puede jugar en un solo dispositivo (offline), en salas online con varios jugadores y en un **Torneo relámpago** 1 contra 1.
 
-Hecho sin fines de lucro y con mucho cariño por **taavby32** (taav, estudiante de psicología).
+Hecho sin fines de lucro y con mucho cariño por **taavby32** (taav, abreviación de mi nombre completo), estudiante de psicología de 3.er ciclo.
 
 > **Aviso:** es un juego recreativo y educativo. No es una prueba psicológica y no reemplaza una evaluación profesional.
 
