@@ -16,7 +16,7 @@ const roomOf = pid => [...rooms.values()].find(r => r.players.some(p => p.id ===
 const connected = (pid, exceptId) => [...io.sockets.sockets.values()].some(s => s.id !== exceptId && s.handshake.auth && s.handshake.auth.pid === pid);
 const push = r => {
   r.touched = Date.now();
-  io.to(r.code).emit('state', { code: r.code, host: r.host, phase: r.phase, lv: r.lv, players: r.players.map(p => ({ id: p.id, name: p.name })), order: r.order, pos: r.pos, t: r.t, pts: r.pts, max: r.max, pp: r.pp, st: r.st, got: r.got, th: r.th });
+  io.to(r.code).emit('state', { code: r.code, host: r.host, phase: r.phase, lv: r.lv, players: r.players.map(p => ({ id: p.id, name: p.name })), order: r.order, pos: r.pos, t: r.t, pts: r.pts, max: r.max, pp: r.pp, st: r.st, got: r.got, th: r.th, mode: r.mode, tn: r.tn || null });
 };
 const advance = r => { r.pos++; r.t++; r.done = false; if (r.pos >= N) r.phase = 'end'; };
 
@@ -32,9 +32,55 @@ function leave(pid, socket) {
     // para que roomOf no lo siga encontrando en esta sala cuando cree o se una a otra.
     const p = r.players.find(x => x.id === pid && !x.left);
     if (p) { p.left = true; p.off = Date.now(); }
+    if (r.mode === 'torneo' && r.phase === 'torneo' && r.tn) settleTn(r);
     if (r.players.every(x => x.left)) { rooms.delete(r.code); return; }
   }
   push(r);
+}
+
+// ---------- Torneo relámpago (4 o 5 jugadores, 1 contra 1) ----------
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mkMatch = (id, label, p) => ({ id, label, p: p || [null, null], state: 'wait', ready: {}, seq: [], res: {}, score: {}, win: null, lose: null, forfeit: false });
+function startTorneo(r) {
+  const ids = shuffle(r.players.map(p => p.id)), five = ids.length === 5, names = {};
+  r.players.forEach(p => { names[p.id] = p.name; });
+  const M = { S1: mkMatch('S1', 'Semifinal 1', [ids[0], ids[1]]), S2: mkMatch('S2', 'Semifinal 2', [ids[2], ids[3]]), F: mkMatch('F', 'Final'), R: mkMatch('R', five ? 'Repechaje' : 'Duelo por el 3.er puesto') };
+  if (five) M.T = mkMatch('T', 'Duelo por el 3.er puesto', [null, ids[4]]);
+  M.S1.state = 'ready'; M.S2.state = 'ready';
+  r.tn = { names, five, reserve: five ? ids[4] : null, matches: M, order: Object.keys(M), places: [], done: false, draw: Date.now() };
+  r.phase = 'torneo';
+}
+// Rellena los rivales que ya se conocen y deja "listo" lo que ya tiene a los dos jugadores.
+function linkTn(tn) {
+  const M = tn.matches, g = (id, k) => (M[id].state === 'done' ? M[id][k] : null), set = (id, i, v) => { if (v && !M[id].p[i]) M[id].p[i] = v; };
+  set('F', 0, g('S1', 'win')); set('F', 1, g('S2', 'win')); set('R', 0, g('S1', 'lose')); set('R', 1, g('S2', 'lose'));
+  if (M.T) set('T', 0, g('R', 'win'));
+  for (const m of Object.values(M)) if (m.state === 'wait' && m.p[0] && m.p[1]) m.state = 'ready';
+}
+function finishMatch(r, m, w, forfeit) {
+  const tn = r.tn; m.state = 'done'; m.win = w; m.lose = w === m.p[0] ? m.p[1] : m.p[0]; m.forfeit = !!forfeit;
+  linkTn(tn);
+  if (Object.values(tn.matches).every(x => x.state === 'done')) {
+    const M = tn.matches, pl = [M.F.win, M.F.lose];
+    if (M.T) pl.push(M.T.win, M.T.lose, M.R.lose); else pl.push(M.R.win, M.R.lose);
+    tn.places = pl; tn.done = true;
+  }
+}
+const gone = (r, id, now) => { const p = r.players.find(x => x.id === id); return !p || p.left || (p.off && now - p.off > 20000); };
+// Quien abandona o se desconecta más de 20 s pierde su partido; el rival avanza.
+function settleTn(r) {
+  const now = Date.now(); let changed = false;
+  for (let k = 0; k < 6; k++) {
+    let any = false;
+    for (const m of Object.values(r.tn.matches)) {
+      if (m.state !== 'ready' && m.state !== 'play') continue;
+      const ga = gone(r, m.p[0], now), gb = gone(r, m.p[1], now);
+      if (!ga && !gb) continue;
+      finishMatch(r, m, ga && !gb ? m.p[1] : m.p[0], true); any = changed = true;
+    }
+    if (!any) break;
+  }
+  return changed;
 }
 
 io.on('connection', socket => {
@@ -45,7 +91,7 @@ io.on('connection', socket => {
   socket.on('room:create', (d, cb) => {
     cb = ack(cb); d = d || {};
     leave(pid, socket);
-    const r = { code: newCode(), host: pid, lv: [0, 1, 2].includes(d.lv) ? d.lv : 0, phase: 'lobby', players: [{ id: pid, name: cleanName(d.name) }], order: [], pos: 0, t: 0, pts: 0, max: 0, pp: [], st: [], got: [], th: [], done: false, touched: Date.now() };
+    const r = { code: newCode(), host: pid, mode: d.mode === 'torneo' ? 'torneo' : 'team', lv: [0, 1, 2].includes(d.lv) ? d.lv : 0, phase: 'lobby', players: [{ id: pid, name: cleanName(d.name) }], order: [], pos: 0, t: 0, pts: 0, max: 0, pp: [], st: [], got: [], th: [], done: false, touched: Date.now() };
     rooms.set(r.code, r); socket.join(r.code); cb({ ok: 1, code: r.code }); push(r);
   });
 
@@ -55,7 +101,7 @@ io.on('connection', socket => {
     if (!r) return cb({ error: 'No existe esa sala.' });
     if (r.phase !== 'lobby') return cb({ error: 'Esa partida ya empezó.' });
     const already = r.players.some(p => p.id === pid);
-    if (!already && r.players.length >= MAX_PLAYERS) return cb({ error: 'La sala está llena.' });
+    if (!already && r.players.length >= (r.mode === 'torneo' ? 5 : MAX_PLAYERS)) return cb({ error: 'La sala está llena.' });
     const cur = mine(); if (cur && cur.code !== code) leave(pid, socket);
     if (!already) r.players.push({ id: pid, name: cleanName(d.name) });
     socket.join(code); cb({ ok: 1 }); push(r);
@@ -73,6 +119,7 @@ io.on('connection', socket => {
     const r = mine();
     if (!r) return cb({ error: 'No estás en ninguna sala. Crea una nueva.' });
     if (r.host !== pid) return cb({ error: 'Solo el anfitrión puede empezar.' });
+    if (r.mode === 'torneo' && r.phase === 'lobby') { const n = r.players.length; if (n < 4 || n > 5) return cb({ error: 'El torneo necesita 4 o 5 jugadores.' }); startTorneo(r); cb({ ok: 1 }); return push(r); }
     if (r.phase !== 'lobby') return cb({ error: 'Esa partida ya empezó.' });
     r.order = r.players.map(p => ({ id: p.id, name: p.name }));
     r.max = (N - CHEST.length) * BASE[r.lv] + CHEST.length * 10;
@@ -101,6 +148,30 @@ io.on('connection', socket => {
     advance(r); push(r);
   });
 
+  // Torneo: cada jugador toca ¡Listo!; cuando los dos del partido están listos, empieza.
+  socket.on('tn:ready', () => {
+    const r = mine(); if (!r || r.phase !== 'torneo' || !r.tn) return;
+    const m = Object.values(r.tn.matches).find(x => x.state === 'ready' && x.p.includes(pid)); if (!m) return;
+    m.ready[pid] = 1;
+    if (m.p.every(id => m.ready[id])) { m.state = 'play'; m.seq = shuffle([0, 1, 2, 3, 4]); m.res = { [m.p[0]]: [], [m.p[1]]: [] }; m.score = { [m.p[0]]: 0, [m.p[1]]: 0 }; }
+    push(r);
+  });
+
+  // Cada jugador reporta su reto; el servidor calcula los puntos. Si empatan al final, se agrega un reto de desempate.
+  socket.on('tn:result', d => {
+    const r = mine(); d = d || {}; if (!r || r.phase !== 'torneo' || !r.tn) return;
+    const m = Object.values(r.tn.matches).find(x => x.state === 'play' && x.p.includes(pid)); if (!m) return;
+    const mine_ = m.res[pid]; if (!mine_ || mine_.length >= m.seq.length) return;
+    mine_.push(Math.round(BASE[r.lv] * Math.max(0, Math.min(1, Number(d.r) || 0))));
+    m.score[pid] = mine_.reduce((a, b) => a + b, 0);
+    const [a, b] = m.p;
+    if (m.res[a].length >= m.seq.length && m.res[b].length >= m.seq.length) {
+      if (m.score[a] !== m.score[b]) finishMatch(r, m, m.score[a] > m.score[b] ? a : b, false);
+      else m.seq.push(Math.floor(Math.random() * 5));
+    }
+    push(r);
+  });
+
   socket.on('room:leave', () => leave(pid, socket));
 
   socket.on('disconnect', () => {
@@ -118,6 +189,8 @@ setInterval(() => {
     if (r.phase === 'play') {
       const p = r.players.find(x => x.id === current(r).id);
       if (p && p.off && now - p.off > 20000) { advance(r); push(r); }
+    } else if (r.phase === 'torneo') {
+      if (r.tn && settleTn(r)) push(r);
     } else if (r.phase === 'lobby') {
       const n = r.players.length;
       r.players = r.players.filter(p => !p.off || now - p.off < 30000);
