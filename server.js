@@ -12,7 +12,7 @@ const rooms = new Map();
 const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do { c = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(''); } while (rooms.has(c)); return c; };
 const cleanName = s => String(s || '').replace(/[<>]/g, '').trim().slice(0, 16) || 'Jugador';
 const current = r => r.order[r.t % r.order.length];
-const roomOf = pid => [...rooms.values()].find(r => r.players.some(p => p.id === pid));
+const roomOf = pid => [...rooms.values()].find(r => r.players.some(p => p.id === pid && !p.left));
 const connected = (pid, exceptId) => [...io.sockets.sockets.values()].some(s => s.id !== exceptId && s.handshake.auth && s.handshake.auth.pid === pid);
 const push = r => {
   r.touched = Date.now();
@@ -28,7 +28,11 @@ function leave(pid, socket) {
     if (!r.players.length) { rooms.delete(r.code); return; }
     if (r.host === pid) r.host = r.players[0].id;
   } else {
-    r.players.find(p => p.id === pid).off = Date.now();
+    // Salida voluntaria en partida o al terminar: el jugador queda marcado como ausente (left),
+    // para que roomOf no lo siga encontrando en esta sala cuando cree o se una a otra.
+    const p = r.players.find(x => x.id === pid && !x.left);
+    if (p) { p.left = true; p.off = Date.now(); }
+    if (r.players.every(x => x.left)) { rooms.delete(r.code); return; }
   }
   push(r);
 }
@@ -60,17 +64,21 @@ io.on('connection', socket => {
   socket.on('room:rejoin', (d, cb) => {
     cb = ack(cb);
     const r = rooms.get(String((d || {}).code || '')), p = r && r.players.find(x => x.id === pid);
-    if (!p) return cb({ error: 'La sala ya no existe.' });
+    if (!p || p.left) return cb({ error: 'La sala ya no existe.' });
     p.off = 0; socket.join(r.code); cb({ ok: 1 }); push(r);
   });
 
-  socket.on('game:start', () => {
-    const r = mine(); if (!r || r.host !== pid || r.phase !== 'lobby') return;
+  socket.on('game:start', (d, cb) => {
+    cb = ack(cb);
+    const r = mine();
+    if (!r) return cb({ error: 'No estás en ninguna sala. Crea una nueva.' });
+    if (r.host !== pid) return cb({ error: 'Solo el anfitrión puede empezar.' });
+    if (r.phase !== 'lobby') return cb({ error: 'Esa partida ya empezó.' });
     r.order = r.players.map(p => ({ id: p.id, name: p.name }));
     r.max = (N - CHEST.length) * BASE[r.lv] + CHEST.length * 10;
     r.th = FRAC.map(f => Math.round(r.max * f / 5) * 5);
     r.pp = r.order.map(() => 0); r.st = [0, 1, 2, 3, 4].map(() => ({ ok: 0, n: 0 }));
-    r.pos = 0; r.t = 0; r.pts = 0; r.got = []; r.done = false; r.phase = 'play'; push(r);
+    r.pos = 0; r.t = 0; r.pts = 0; r.got = []; r.done = false; r.phase = 'play'; cb({ ok: 1 }); push(r);
   });
 
   // Solo quien tiene el turno puede reportar, una vez por turno. El servidor calcula los puntos.
