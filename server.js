@@ -20,9 +20,12 @@ const roomOf = pid => [...rooms.values()].find(r => r.players.some(p => p.id ===
 const connected = (pid, exceptId) => [...io.sockets.sockets.values()].some(s => s.id !== exceptId && s.handshake.auth && s.handshake.auth.pid === pid);
 const push = r => {
   r.touched = Date.now();
-  io.to(r.code).emit('state', { code: r.code, host: r.host, phase: r.phase, lv: r.lv, players: r.players.map(p => ({ id: p.id, name: p.name })), order: r.order, pos: r.pos, t: r.t, pts: r.pts, max: r.max, pp: r.pp, st: r.st, got: r.got, th: r.th, mode: r.mode, tn: r.tn || null });
+  io.to(r.code).emit('state', { code: r.code, host: r.host, phase: r.phase, lv: r.lv, players: r.players.map(p => ({ id: p.id, name: p.name })), order: r.order, pos: r.pos, t: r.t, pts: r.pts, max: r.max, pp: r.pp, st: r.st, got: r.got, th: r.th, mode: r.mode, tn: r.tn || null,
+    // Para la pantalla de espera: si el turno ya terminó, cuántos puntos sacó, y cuánto lleva jugando (ms) si ya empezó.
+    done: !!r.done, lg: r.lg == null ? null : r.lg, act: r.playing && r.ts ? Date.now() - r.ts : null });
 };
-const advance = r => { r.pos++; r.t++; r.done = false; if (r.pos >= N) r.phase = 'end'; };
+const advance = r => { r.pos++; r.t++; r.done = false; r.playing = false; r.ts = 0; r.lg = null; if (r.pos >= N) r.phase = 'end'; };
+const REACTS = ['👏', '🔥', '💪', '🤔'];
 
 function leave(pid, socket) {
   const r = roomOf(pid); if (!r) return;
@@ -129,20 +132,38 @@ io.on('connection', socket => {
     r.max = (N - CHEST.length) * BASE[r.lv] + CHEST.length * 10;
     r.th = FRAC.map(f => Math.round(r.max * f / 5) * 5);
     r.pp = r.order.map(() => 0); r.st = [0, 1, 2, 3, 4].map(() => ({ ok: 0, n: 0 }));
-    r.pos = 0; r.t = 0; r.pts = 0; r.got = []; r.done = false; r.phase = 'play'; cb({ ok: 1 }); push(r);
+    r.pos = 0; r.t = 0; r.pts = 0; r.got = []; r.done = false; r.playing = false; r.ts = 0; r.lg = null; r.phase = 'play'; cb({ ok: 1 }); push(r);
+  });
+
+  // Quien tiene el turno avisa cuando toca "Jugar reto", para que los demás vean cuánto lleva.
+  socket.on('turn:begin', () => {
+    const r = mine();
+    if (!r || r.phase !== 'play' || r.done || r.playing || current(r).id !== pid) return;
+    r.playing = true; r.ts = Date.now(); push(r);
+  });
+
+  // Reacciones rápidas del equipo (👏 🔥 💪 🤔): se reenvían a toda la sala, máximo una cada 0,6 s por jugador.
+  socket.on('react', d => {
+    const r = mine(); d = d || {};
+    if (!r || r.mode !== 'team' || r.phase !== 'play' || !REACTS.includes(d.e)) return;
+    const now = Date.now(); r.rx = r.rx || {};
+    if (now - (r.rx[pid] || 0) < 600) return;
+    r.rx[pid] = now;
+    const p = r.players.find(x => x.id === pid);
+    io.to(r.code).emit('react', { e: d.e, n: p ? p.name : '' });
   });
 
   // Solo quien tiene el turno puede reportar, una vez por turno. El servidor calcula los puntos.
   socket.on('turn:result', d => {
     const r = mine(); d = d || {};
     if (!r || r.phase !== 'play' || r.done || current(r).id !== pid) return;
-    r.done = true; let g;
+    r.done = true; r.playing = false; let g;
     if (CHEST.includes(r.pos)) g = 10;
     else {
       const a = r.pos % 5, ratio = Math.max(0, Math.min(1, Number(d.r) || 0));
       g = Math.round(BASE[r.lv] * ratio); r.st[a].n++; if (ratio >= .6) r.st[a].ok++;
     }
-    r.pts += g; r.pp[r.t % r.order.length] += g;
+    r.lg = g; r.pts += g; r.pp[r.t % r.order.length] += g;
     FRAC.forEach((_, i) => { if (!r.got.includes(i) && r.pts >= r.th[i]) r.got.push(i); });
     push(r);
   });
