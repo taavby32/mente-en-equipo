@@ -7,6 +7,10 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const N = 15, CHEST = [5, 10], BASE = [10, 20, 30], FRAC = [.4, .65, .85], MAX_PLAYERS = 6;
+// Desempate del torneo (ronda i >= 5): la 1.ª es de dificultad media y 10 s; después, dificultad máxima y menos tiempo (mínimo 4 s).
+// Solo salen áreas rápidas (Atención, Orientación, Funciones ejecutivas) para que se puedan jugar con cronómetro.
+const TB_AREAS = [1, 3, 4];
+const tbInfo = (r, i) => ({ i, lv: i === 5 ? Math.max(r.lv, 1) : 2, secs: Math.max(4, 10 - 2 * (i - 5)) });
 const rooms = new Map();
 
 const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do { c = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(''); } while (rooms.has(c)); return c; };
@@ -153,8 +157,16 @@ io.on('connection', socket => {
     const r = mine(); if (!r || r.phase !== 'torneo' || !r.tn) return;
     const m = Object.values(r.tn.matches).find(x => x.state === 'ready' && x.p.includes(pid)); if (!m) return;
     m.ready[pid] = 1;
-    if (m.p.every(id => m.ready[id])) { m.state = 'play'; m.seq = shuffle([0, 1, 2, 3, 4]); m.res = { [m.p[0]]: [], [m.p[1]]: [] }; m.score = { [m.p[0]]: 0, [m.p[1]]: 0 }; }
+    if (m.p.every(id => m.ready[id])) { m.state = 'play'; m.seq = shuffle([0, 1, 2, 3, 4]); m.res = { [m.p[0]]: [], [m.p[1]]: [] }; m.score = { [m.p[0]]: 0, [m.p[1]]: 0 }; m.tb = null; m.t0 = {}; m.tt = {}; m.tAt = null; }
     push(r);
+  });
+
+  // Desempate: el jugador avisa cuándo empieza su reto, para medir su tiempo en el servidor.
+  socket.on('tn:start', () => {
+    const r = mine(); if (!r || r.phase !== 'torneo' || !r.tn) return;
+    const m = Object.values(r.tn.matches).find(x => x.state === 'play' && x.p.includes(pid)); if (!m || !m.t0) return;
+    const i = (m.res[pid] || []).length; if (i < 5 || i >= m.seq.length || m.t0[pid]) return;
+    m.t0[pid] = Date.now();
   });
 
   // Cada jugador reporta su reto; el servidor calcula los puntos. Si empatan al final, se agrega un reto de desempate.
@@ -162,12 +174,27 @@ io.on('connection', socket => {
     const r = mine(); d = d || {}; if (!r || r.phase !== 'torneo' || !r.tn) return;
     const m = Object.values(r.tn.matches).find(x => x.state === 'play' && x.p.includes(pid)); if (!m) return;
     const mine_ = m.res[pid]; if (!mine_ || mine_.length >= m.seq.length) return;
-    mine_.push(Math.round(BASE[r.lv] * Math.max(0, Math.min(1, Number(d.r) || 0))));
+    const i = mine_.length, tb = i >= 5 && m.tb && m.tb.i === i ? m.tb : null;
+    let ratio = Math.max(0, Math.min(1, Number(d.r) || 0));
+    if (tb) {
+      // Tiempo del jugador en esta ronda de desempate; si se pasó del límite (con margen), no suma.
+      const raw = Date.now() - (m.t0[pid] || m.tAt || Date.now());
+      if (m.t0[pid] && raw > (tb.secs + 2.5) * 1000) ratio = 0;
+      m.tt[pid] = Math.min(raw, tb.secs * 1000);
+    }
+    mine_.push(Math.round(BASE[tb ? tb.lv : r.lv] * ratio));
     m.score[pid] = mine_.reduce((a, b) => a + b, 0);
     const [a, b] = m.p;
     if (m.res[a].length >= m.seq.length && m.res[b].length >= m.seq.length) {
+      const last = m.seq.length - 1;
       if (m.score[a] !== m.score[b]) finishMatch(r, m, m.score[a] > m.score[b] ? a : b, false);
-      else m.seq.push(Math.floor(Math.random() * 5));
+      else if (last >= 11) finishMatch(r, m, Math.random() < .5 ? a : b, false); // seguro: nunca queda en bucle
+      else if (last >= 6 && m.tt[a] != null && m.tt[b] != null && m.tt[a] !== m.tt[b]) finishMatch(r, m, m.tt[a] < m.tt[b] ? a : b, false); // empate de nuevo: gana el más rápido
+      else {
+        const k = m.seq.length;
+        m.seq.push(TB_AREAS[Math.floor(Math.random() * TB_AREAS.length)]);
+        m.tb = tbInfo(r, k); m.t0 = {}; m.tt = {}; m.tAt = Date.now();
+      }
     }
     push(r);
   });
