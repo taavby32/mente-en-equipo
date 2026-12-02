@@ -618,20 +618,30 @@ Estos archivos **no están cubiertos por la licencia MIT**. Cada uno conserva la
 
 | Archivo | Pista y autor | Fuente | Licencia |
 |---|---|---|---|
-| (musica-login.mp3) | "Celebrating the Christmass (countdown)" de amaksi, vía Pixabay | [Página de la pista](https://pixabay.com/es/music/navidad-celebrating-the-christmass-countdown-126957/), descargada el 1 de diciembre de 2026 | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `musica-login.mp3` | "Celebrating the Christmass (countdown)" de amaksi, vía Pixabay | [Página de la pista](https://pixabay.com/es/music/navidad-celebrating-the-christmass-countdown-126957/), descargada el 1 de diciembre de 2026 | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
 
 ### 16.2 Efectos de sonido
 
-| Archivo | Para qué se usa | Fuente | Derechos |
-|---|---|---|---|
-| `stamp.mp3` | Sello del pasaporte | Sonido del videojuego *Papers, Please* (Lucas Pope), obtenido en [MyInstants](https://www.myinstants.com/es/instant/papers-please-stamp-70936/) | Todos los derechos reservados a sus titulares |
-| `click.mp3` | Botones normales | Sonido de interfaz de Xbox (Microsoft), obtenido en [MyInstants](https://www.myinstants.com/es/instant/xbox-series-select-20850/) | Todos los derechos reservados a sus titulares |
-| `fade.mp3` | Botones grandes del menú y pasaporte | "Swooshing", sonido del videojuego *Flappy Bird* (Dong Nguyen), obtenido en [MyInstants](https://www.myinstants.com/es/instant/flappy-birds-swooshing/) | Todos los derechos reservados a sus titulares |
+| Archivo | Para qué se usa | Pista y autor | Fuente | Licencia |
+|---|---|---|---|---|
+| `stamp.mp3` | Sello del carné de bienvenida | "Stamp" de kermite607 (subido a Pixabay por freesound_community) | [Página del sonido](https://pixabay.com/es/sound-effects/pel%C3%ADculas-y-efectos-especiales-stamp-81635/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `click.mp3` | Botones normales | "ImmersiveControl Button Click Sound" de DenielCZ | [Página del sonido](https://pixabay.com/es/sound-effects/immersivecontrol-button-click-sound-463065/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `fade.mp3` | Botones grandes del menú y carné | "Riser Swoosh Transition" de DRAGON-STUDIO | [Página del sonido](https://pixabay.com/es/sound-effects/pel%C3%ADculas-y-efectos-especiales-riser-swoosh-transition-390289/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
 
-Estos tres efectos **no están incluidos en la licencia MIT** y no pertenecen al autor de este proyecto. Se usan en un proyecto educativo y sin fines de lucro. Si eres titular de alguno y prefieres que se retire, abre un *issue* en este repositorio y se quitará.
+Los tres vienen de Pixabay y se usan bajo su licencia de contenido. La página no exige atribución, pero se deja aquí como agradecimiento (el autor de *Riser Swoosh Transition* indica que acreditarlo es opcional, pero se agradece). Antes de reutilizarlos, revisa la licencia completa.
 
-Los demás efectos del juego (aciertos, errores, cofres, medallas) se generan con el propio
+Los demás efectos del juego (aciertos, errores, cofres, medallas) se generan con el propio navegador (Web Audio API) y no usan archivos.
 
+### 16.3 Fondos (imágenes y videos)
+
+Estos archivos **no están cubiertos por la licencia MIT**. Cada uno conserva la licencia de su autor o de la plataforma de donde se descargó.
+
+| Archivo | Pantalla | Obra y autor | Fuente | Licencia |
+|---|---|---|---|---|
+| `fondo-login.mp4`, `fondo-login.jpg` | Inicio de sesión | Video "Ai generado, Pueblo, Ciudad de navidad" de LofiPlace (contenido generado con IA) | [Página del video](https://pixabay.com/es/videos/ai-generado-pueblo-ciudad-de-navidad-191724/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `fondo-pasaporte.mp4`, `fondo-pasaporte.jpg` | Carné de bienvenida | Video "Estrellas, Noche, Space" de fialo_4k_256 | [Página del video](https://pixabay.com/es/videos/estrellas-noche-space-abstraction-117606/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `fondo.jpg` | Menú de inicio | Foto "Mano de póker con full house" de 77_Fotos | [Página de la foto](https://pixabay.com/es/photos/poker-mesa-cubierta-juego-de-cartas-2376676/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `fondo-online.jpg` | Menú Online, sala de espera y torneo | Ilustración "Dreamlike fantasy landscape with sunset over lake and mountains" de MenielDM | [Página de la ilustración](https://pixabay.com/illustrations/sunset-river-sky-clouds-nature-7532726/) | [Licencia de contenido de Pixabay](https://pixabay.com/service/terms/) |
+| `fondo-offline.jpg` | Preparar partida offline | "Sunset Serenity in a Japanese Anime Landscape", publicado por Tam Tam en Backiee (imagen generada con IA) | [Página de la imagen](https://backiee.com/wallpaper/sunset-serenity-in-a-japanese-anime-landscape/311685) | No indicada en la página de origen |
 
 Con mucho cariño, gracias por estar aquí.
-
