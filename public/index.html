@@ -183,6 +183,19 @@ body:has(.trn) #bar{color:#fff}body:has(.trn) #bar .b{color:#fff;border-color:rg
 .prow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);font-size:20px}
 .dr>.pcard,.dly{animation:fin .6s ease both}
 .rs{text-align:center}.rbig{font-size:72px}
+#tnb{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.tnt{max-width:420px;width:100%;background:#14181f;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:tin .45s cubic-bezier(.23,1,.32,1) both,tout .3s ease-in 3.2s both}
+.tnt .te{font-size:28px;flex:none}.tnt b{display:block;font-size:16px;word-break:break-word}.tnt small{color:#c9ced8;font-size:13px}
+#tie{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;background:rgba(7,7,17,.84);pointer-events:none;padding:24px;animation:tiein .3s ease-out both,tieout .4s ease-in 2.5s both}
+#tie .tb{font-size:84px;animation:tiepop .7s cubic-bezier(.3,1.5,.5,1) both}
+#tie h2{font-size:34px;margin:0;animation:tiepop .6s cubic-bezier(.3,1.5,.5,1) .15s both}
+#tie p{margin:0;font-size:16px;opacity:.92;animation:fin .5s ease .5s both}
+@keyframes tin{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-16px)}}
+@keyframes tiein{from{opacity:0}to{opacity:1}}
+@keyframes tieout{to{opacity:0}}
+@keyframes tiepop{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tnt,#tie,#tie *{animation:none}}
 .adv .rbig{animation:pop .8s cubic-bezier(.3,1.4,.5,1) both}
 .elim{animation:shk .5s ease}.elim .rbig{animation:drp 1.1s ease .5s both}
 @keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
@@ -349,7 +362,7 @@ const PID=(()=>{try{let p=sessionStorage.getItem('mee_pid');if(!p){p=Math.random
 const net=(ev,d,cb)=>{if(sock&&sock.connected)sock.emit(ev,d,cb);else if(cb)cb({error:'Sin conexión con el servidor.'})};
 function conn(){if(sock)return sock;if(typeof io==='undefined')return null;
 sock=SERVER_URL?io(SERVER_URL,{auth:{pid:PID}}):io({auth:{pid:PID}});me={id:PID};
-sock.on('state',s=>{if(away)return;D=s;PL=s.players;lob=s.code;ON=1;orender()});
+sock.on('state',s=>{if(away)return;const pv=D;D=s;PL=s.players;lob=s.code;ON=1;try{tnWatch(pv,s)}catch(e){}orender()});
 sock.on('connect',()=>{if(lob)sock.emit('room:rejoin',{code:lob},r=>{if(r&&r.error)home()})});
 return sock}
 function online(){clr();leaveRoom();app.innerHTML='';
@@ -386,6 +399,18 @@ mk(w,'button','lnk','Salir de la sala',()=>home())}
 
 /* ---------- TORNEO RELÁMPAGO ---------- */
 const TE={S1:'⚔️',S2:'⚔️',F:'🏆',R:'🔁',T:'🥉'};
+function tnToast(e,t,u){let h=document.getElementById('tnb');if(!h){h=document.createElement('div');h.id='tnb';h.setAttribute('role','status');document.body.appendChild(h)}
+const d=document.createElement('div');d.className='tnt';d.innerHTML='<span class="te"></span><div><b></b><small></small></div>';
+d.querySelector('.te').textContent=e;d.querySelector('b').textContent=t;d.querySelector('small').textContent=u||'';h.appendChild(d);window.snd&&snd('medal');setTimeout(()=>d.remove(),3600)}
+function tnTie(){const o=document.getElementById('tie');if(o)o.remove();const d=document.createElement('div');d.id='tie';d.setAttribute('role','alert');
+d.innerHTML='<div class="tb">⚖️</div><h2></h2><p></p>';d.querySelector('h2').textContent='¡Están empatados!';d.querySelector('p').textContent='Se juega un reto de desempate.';
+document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+function tnWatch(pv,s){const a=pv&&pv.tn,b=s&&s.tn;if(!a||!b||a.draw!==b.draw)return;
+for(const k of b.order){const o=a.matches[k],m=b.matches[k];if(!o||!m)continue;
+if(o.state!=='done'&&m.state==='done'&&m.win&&!m.p.includes(me.id)){const w=b.names[m.win],f=b.five;
+if(k=='F')tnToast('🏆','¡'+w+' es el campeón!',m.forfeit?'Su rival abandonó.':'Ganó la final.');
+else tnToast('🏅','¡'+w+' ganó '+(k[0]=='S'?'la ':'el ')+m.label+'!',m.forfeit?'Su rival abandonó.':k[0]=='S'?w+' pasa a la final.':k=='R'&&f?w+' sigue en carrera por el 3.er puesto.':'Queda en el podio.')}
+if(m.p.includes(me.id)&&m.state==='play'&&m.seq.length>5&&o.seq&&o.seq.length<m.seq.length)tnTie()}}
 function tnMsg(tn,m,w){const k=m.id,f=tn.five;
 if(k[0]=='S')return w?['🚀','¡Avanzas a la final!','Ganaste la semifinal. Espera a tu rival de la final.']:['💥','¡Eliminado de la final!','Perdiste la semifinal, pero aún juegas el '+(f?'repechaje.':'duelo por el 3.er puesto.')];
 if(k=='F')return w?['🏆','¡CAMPEÓN!','Ganaste el Torneo Relámpago.']:['🥈','¡Subcampeón!','Perdiste la final, pero llegaste muy lejos.'];
