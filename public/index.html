@@ -203,6 +203,63 @@ body:has(.trn) #bar{color:#fff}body:has(.trn) #bar .b{color:#fff;border-color:rg
 @keyframes shk{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 @keyframes drp{0%{transform:scale(1.8);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:translateY(8px) rotate(14deg);filter:grayscale(1);opacity:.7}}
 @media(prefers-reduced-motion:reduce){.dr>.pcard,.dly,.adv .rbig,.elim,.elim .rbig{animation:none}}
+/* llaves animadas */
+.brt{margin:14px 0 6px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.brs{display:grid;grid-template-columns:1fr 1fr}.brs.one{grid-template-columns:1fr;padding:0 6%}
+.bm{margin:0 4px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);overflow:hidden;animation:fin .5s ease var(--d,0s) both}
+.bm.me{border-color:var(--fo);box-shadow:0 0 0 2px var(--fo)}
+.bmh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 6px;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
+.bmh .bst.live{color:#d9480f}.bmh .bst.live::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:#d9480f;animation:blip 1s ease-in-out infinite}
+.bp{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:36px;padding:6px 8px;font-size:14px;font-weight:700}
+.bp+.bp{border-top:1px solid var(--ln)}
+.bp .bpn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp .bps{font-variant-numeric:tabular-nums;font-weight:800}
+.bp.tbd{color:var(--mut);font-weight:500;font-style:italic}
+.bp.won{background:rgba(34,181,115,.2)}.bp.lost{opacity:.45}
+.bp.won.fresh{animation:bwon 1.2s ease both}.bp.lost.fresh{animation:blost 1s ease both}.bp.adv{animation:badv 1s cubic-bezier(.3,1.4,.5,1) both}
+.lka,.lkb{position:relative}.lka{height:38px}.lkb{height:22px}
+.ln{position:absolute;width:3px;border-radius:2px;background:var(--mut);opacity:.45}
+.ln.lit{background:#22b573;opacity:1;z-index:1}
+.ln.st{animation:none!important}
+.lka .v1,.lka .a1{left:calc(25% - 1.5px);top:0;height:50%;transform-origin:top;animation:lsy .4s ease both}
+.lka .v2,.lka .b1{left:calc(75% - 1.5px);top:0;height:50%;transform-origin:top;animation:lsy .4s ease both}
+.lka .h{left:25%;width:50%;top:calc(50% - 1.5px);height:3px;transform-origin:center;animation:lsx .4s ease .35s both}
+.lka .v3,.lka .a3{left:calc(50% - 1.5px);top:50%;height:50%;transform-origin:top;animation:lsy .4s ease .7s both}
+.lka .a2{left:25%;width:calc(25% + 1.5px);top:calc(50% - 1.5px);height:3px;transform-origin:left;animation:lsx .35s ease both}
+.lka .b2{left:50%;width:calc(25% + 1.5px);top:calc(50% - 1.5px);height:3px;transform-origin:right;animation:lsx .35s ease both}
+.lka .a1,.lka .b1{animation-delay:var(--ld,0s)}.lka .a2,.lka .b2{animation-delay:calc(var(--ld,0s) + .3s)}.lka .a3{animation-delay:calc(var(--ld,0s) + .6s)}
+.lkb .v{left:calc(50% - 1.5px);top:0;height:100%;transform-origin:top;animation:lsy .4s ease .2s both}
+.lkb .vl{left:calc(50% - 1.5px);top:0;height:100%;transform-origin:top;animation:lsy .4s ease var(--ld,0s) both}
+@keyframes lsy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes lsx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bwon{0%{background:rgba(34,181,115,0)}35%{background:rgba(34,181,115,.6);transform:scale(1.04)}100%{background:rgba(34,181,115,.2);transform:none}}
+@keyframes blost{from{opacity:1}to{opacity:.45}}
+@keyframes badv{0%{opacity:0;transform:translateY(-56px) scale(1.25)}60%{opacity:1;transform:translateY(4px) scale(1)}100%{opacity:1;transform:none}}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.bm,.bp,.bp.fresh,.bp.adv,.ln,.bst.live::before{animation:none!important}}
+/* pantalla de espera (modo equipo) */
+.wst{margin:6px 0 4px;font-weight:700}
+.wst .dots{display:inline-flex;gap:3px;margin-right:4px;vertical-align:middle}
+.wst .dots i{width:7px;height:7px;border-radius:50%;background:var(--fg);animation:wdot 1.2s ease-in-out infinite}
+.wst .dots i:nth-child(2){animation-delay:.15s}.wst .dots i:nth-child(3){animation-delay:.3s}
+.wqt{margin:16px 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.wq{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wq .sep{color:var(--mut);font-weight:800}
+.wq .wp{padding:4px 10px;border-radius:99px;border:1px solid var(--ln);font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wq .wp.cu{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.wq .wp.me{outline:2px solid var(--fo);outline-offset:1px}
+.rxr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rxb{font-size:26px;line-height:1;padding:10px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;transition:transform .12s}
+.rxb:active:not(:disabled){transform:scale(.88)}.rxb:disabled{opacity:.45;cursor:default}
+.rxb:focus-visible{outline:3px solid var(--fo);outline-offset:2px}
+#rx{position:fixed;left:0;right:0;bottom:0;height:0;z-index:65;pointer-events:none}
+.rxe{position:absolute;bottom:90px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:rxup 2.4s ease-out both}
+.rxe span{font-size:42px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.rxe small{padding:1px 8px;border-radius:99px;background:rgba(20,24,31,.88);color:#fff;font-size:12px;font-weight:700;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes rxup{0%{opacity:0;transform:translate(0,0) scale(.4)}12%{opacity:1;transform:translate(0,-20px) scale(1.2)}35%{transform:translate(10px,-90px) scale(1)}65%{opacity:1;transform:translate(-10px,-170px)}100%{opacity:0;transform:translate(6px,-260px)}}
+@keyframes rxfd{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+@keyframes wdot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.wst .dots i{animation:none}.rxe{animation:rxfd 2.4s ease both}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap">
 </head>
 <body><div class="bgo" aria-hidden="true"></div><div class="bgf" aria-hidden="true"></div><div class="lbg" aria-hidden="true"><video id="lv" src="fondo-login.mp4" poster="fondo-login.jpg" muted loop playsinline preload="auto"></video></div><div class="hbg" aria-hidden="true"><video id="hv" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline preload="auto"></video></div><div id="bar"></div><div id="app"></div>
@@ -308,8 +365,8 @@ const sid=s=>String(s).replace(/[^\w\-.~:@+]/g,'_');
 const hs=s=>{let h=5381;for(const ch of s)h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const store={get(){try{return JSON.parse(localStorage.getItem('mee_users')||'{}')}catch(e){return{}}},set(u){try{localStorage.setItem('mee_users',JSON.stringify(u))}catch(e){}}};
 function bar(){const b=$('#bar');b.innerHTML='';if(!user)return;mk(b,'span','',`👤 ${user}`);const r=mk(b,'span','');mk(r,'button','b g sm','Inicio',()=>home());mk(r,'button','b g sm','Salir',()=>login())}
-let away=0;
-function leaveRoom(){if(lob&&sock)sock.emit('room:leave');lob=null;D=null;PL=[];ON=0;busy=0;away=1}
+let away=0,warm=0;
+function leaveRoom(){if(lob&&sock)sock.emit('room:leave');lob=null;D=null;PL=[];ON=0;busy=0;warm=0;away=1}
 
 function login(){clr();tint(-1);leaveRoom();user=null;bar();document.body.classList.add('lg');lgv();window.setMusic&&setMusic('login');
 app.innerHTML=`<div class="lgc"><div class="art"><svg viewBox="0 0 340 210" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f7d"/><stop offset="1" stop-color="#8f56d9"/></linearGradient></defs><rect width="340" height="210" fill="url(#sk)"/><g fill="#8fb4e8" opacity=".85"><ellipse cx="60" cy="60" rx="50" ry="16"/><ellipse cx="290" cy="40" rx="46" ry="14"/><ellipse cx="250" cy="150" rx="60" ry="16"/></g><polygon points="0,210 70,110 130,170 190,70 270,170 310,120 340,160 340,210" fill="#4a2c93"/><polygon points="0,210 40,150 100,200 160,140 230,210" fill="#35206f"/><g><ellipse cx="110" cy="55" rx="22" ry="28" fill="#f3c78a"/><rect x="102" y="86" width="16" height="10" fill="#8a5a9e"/><ellipse cx="250" cy="90" rx="14" ry="18" fill="#f3c78a"/><rect x="245" y="110" width="10" height="7" fill="#8a5a9e"/></g></svg></div><div class="pn"><div class="chev"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#20242c" stroke-width="3" stroke-linecap="round"/></svg></div><h2>Inicia sesión</h2><input id="lu" maxlength="16" autocomplete="username" placeholder="Usuario" aria-label="Usuario"><input id="lp" type="password" maxlength="8" inputmode="numeric" autocomplete="current-password" placeholder="PIN (4 a 8 dígitos)" aria-label="PIN"><p id="lm"></p><button class="lbtn" id="le">Entrar</button><div class="lk"><button class="lnk" id="lc">Crear cuenta</button><button class="lnk" id="lg">Entrar como invitado</button></div></div></div><p class="note">Maqueta de práctica: las cuentas se guardan solo en este dispositivo.</p>`;
@@ -363,7 +420,8 @@ const PID=(()=>{try{let p=sessionStorage.getItem('mee_pid');if(!p){p=Math.random
 const net=(ev,d,cb)=>{if(sock&&sock.connected)sock.emit(ev,d,cb);else if(cb)cb({error:'Sin conexión con el servidor.'})};
 function conn(){if(sock)return sock;if(typeof io==='undefined')return null;
 sock=SERVER_URL?io(SERVER_URL,{auth:{pid:PID}}):io({auth:{pid:PID}});me={id:PID};
-sock.on('state',s=>{if(away)return;const pv=D;D=s;PL=s.players;lob=s.code;ON=1;try{tnWatch(pv,s)}catch(e){}orender()});
+sock.on('react',d=>{try{floatReact(d)}catch(e){}});
+sock.on('state',s=>{if(away)return;s._rx=Date.now();const pv=D;D=s;PL=s.players;lob=s.code;ON=1;try{tnWatch(pv,s)}catch(e){}orender()});
 sock.on('connect',()=>{if(lob)sock.emit('room:rejoin',{code:lob},r=>{if(r&&r.error)home()})});
 return sock}
 function online(){clr();leaveRoom();app.innerHTML='';
@@ -373,12 +431,48 @@ onlineMenu()}
 function createRoom(lv,mode){away=0;net('room:create',{name:user,lv,mode:mode?'torneo':'team'},r=>{if(!r||r.error)oer.textContent=(r&&r.error)||'No se pudo crear la sala.'})}
 function joinRoom(code,er){if(code.length!=4)return er.textContent='Escribe el código de 4 letras.';away=0;net('room:join',{code,name:user},r=>{if(!r||r.error)er.textContent=(r&&r.error)||'No se pudo unir.'})}
 const startOnline=()=>net('game:start',{});
-function orender(){if(!D)return;if(D.phase=='torneo'&&tb)return;if(D.phase!='lobby'&&busy)return;clr();
+function orender(){if(!D)return;
+// Si estaba calentando y ya es su turno (o la partida terminó), se corta el calentamiento.
+if(warm&&(D.phase!='play'||D.order[D.t%D.order.length].id==me.id)){warm=0;busy=0;if(D.phase=='play')tnToast('🎯','¡Es tu turno!','Dejamos el calentamiento.')}
+if(D.phase=='torneo'&&tb)return;if(D.phase!='lobby'&&busy)return;clr();
 if(D.phase=='lobby')return lobbyView();if(D.phase=='torneo')return tnRender();
 S=JSON.parse(JSON.stringify(D));S.pl=S.order.map(o=>o.name);
 if(D.phase=='end')return end();
 board();
-if(S.order[S.t%S.pl.length].id!=me.id){const cd=app.querySelector('.card');cd.innerHTML='';mk(cd,'h2','',`Turno de ${S.pl[cur()]}`);mk(cd,'p','mut','Está resolviendo su reto. Ayúdale a pensar y espera tu turno.')}}
+if(S.order[S.t%S.pl.length].id!=me.id)waitView()}
+
+/* ---------- PANTALLA DE ESPERA (modo equipo online) ---------- */
+const mss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const RXS=[['👏','Aplaudir'],['🔥','¡Fuego!'],['💪','Fuerza'],['🤔','Pensando']];
+function waitView(){const cd=app.querySelector('.card');cd.innerHTML='';cd.classList.add('wt');
+const n=S.order.length,cp=S.t%n,cu=S.order[cp],mi=S.order.findIndex(o=>o.id==me.id),ch=CHEST.includes(S.pos),a=S.pos%5,what=ch?'🎁 Cofre del equipo':AR[a].e+' '+AR[a].n;
+mk(cd,'h2','',D.done?'¡'+cu.name+' terminó!':'Turno de '+cu.name);
+const st=mk(cd,'p','wst','');
+if(D.done){st.textContent=(D.lg!=null?'+'+D.lg+' puntos para el equipo. ':'')+'Esperando a que pase al siguiente turno…'}
+else if(D.act!=null){const t0=D._rx-D.act,dots=mk(st,'span','dots');for(let i=0;i<3;i++)mk(dots,'i');const tx=mk(st,'span','','');
+const up=()=>{tx.textContent=' '+what+' · '+cu.name+' lleva '+mss(Date.now()-t0)+(ch?' abriendo…':' pensando…')};up();I(up,500)}
+else st.textContent=what+' · '+cu.name+' está por empezar su turno…';
+mk(cd,'p','wqt','Orden de turnos');
+const q=mk(cd,'div','wq');for(let i=0;i<n;i++){const idx=(cp+i)%n,o=S.order[idx];if(i)mk(q,'span','sep','›');mk(q,'span','wp'+(i==0?' cu':'')+(idx==mi?' me':''),(i==0?(D.done?'✔ ':'▶ '):'')+o.name+(idx==mi?' (tú)':''))}
+const d=(mi-cp+n)%n,left=N-S.pos;
+mk(cd,'p','mut',d==0?'Es tu turno.':d>=left?'Ya no te toca jugar en esta partida. ¡Anima al equipo!':d==1?'¡Eres el siguiente! Prepárate.':'Tú juegas en '+d+' turnos.');
+mk(cd,'p','wqt','Anima a tu equipo');
+const rx=mk(cd,'div','rxr');RXS.forEach(([e,l])=>{const b=mk(rx,'button','rxb',e,()=>{net('react',{e});b.disabled=true;setTimeout(()=>{b.disabled=false},700)});b.setAttribute('aria-label',l);b.title=l});
+mk(cd,'button','b g full','🏋️ Calentar mientras esperas',()=>warmUp());
+mk(cd,'p','hsub','Un reto de práctica del mismo tipo. No suma puntos.')}
+function floatReact(d){if(!D||D.phase!='play'||away||!d||!d.e)return;let h=document.getElementById('rx');if(!h){h=document.createElement('div');h.id='rx';h.setAttribute('aria-hidden','true');document.body.appendChild(h)}
+const e=document.createElement('div');e.className='rxe';e.style.left=(8+Math.random()*68)+'%';const s=document.createElement('span'),m=document.createElement('small');s.textContent=d.e;m.textContent=d.n||'';e.appendChild(s);if(d.n)e.appendChild(m);h.appendChild(e);setTimeout(()=>e.remove(),2600);while(h.children.length>12)h.firstChild.remove()}
+// Calentamiento: reto de práctica sin puntos y sin avisar al servidor. Si llega el turno, orender() lo corta.
+function warmUp(){warm=1;busy=1;clr();warmRound(CHEST.includes(S.pos)?R(5):S.pos%5)}
+function warmBack(){clr();tint(-1);warm=0;busy=0;orender()}
+function warmRound(a){clr();tint(a);app.innerHTML='';
+const tp=mk(app,'div','top'),sc=mk(tp,'div','sc');sc.innerHTML='<b>🏋️</b>práctica';const t2=mk(tp,'div','tr');mk(t2,'span','',LV[D.lv]);mk(t2,'span','','Sin puntos');
+const cd=mk(app,'div','card');mk(cd,'h2','',AR[a].e+' '+AR[a].n+' · calentamiento');mk(cd,'p','mut','Practica mientras esperas. Si llega tu turno, te avisamos.');const el=mk(cd,'div','');
+CH[a](D.lv,el,r=>{clr();warmEnd(a,r)});
+mk(app,'button','b g full','Salir del calentamiento',()=>warmBack())}
+function warmEnd(a,r){clr();tint(-1);app.innerHTML='';const cd=mk(app,'div','card');
+mk(cd,'div','big',r>=.99?'🌟':r>=.6?'👏':'💪');mk(cd,'h2','','Calentamiento: '+Math.round(r*100)+'% de aciertos');mk(cd,'p','mut','Esto no suma puntos al equipo.');
+mk(cd,'button','b full','Otro reto',()=>warmRound(a));mk(cd,'button','b g full','Volver a la espera',()=>warmBack())}
 
 let selLv=0,selMode=0,tb=0,tseen={},tdr=null;const AV=['🧑‍🚀','🦊','🐼','🦉','🐙','🐸'];
 function onlineMenu(){app.innerHTML='';const w=mk(app,'div','hmw'),hero=mk(w,'div','hero');mk(hero,'div','avatar','🌐');mk(hero,'div','uname','Sala online');mk(hero,'p','hsub','Juega con tu equipo, cada quien en su dispositivo');
@@ -438,8 +532,30 @@ else mk(st,'p','mut',`⏳ Terminaste tus retos (${mm.score[me.id]} pts). Esperan
 else{const wt=Object.values(M).find(m=>m.state=='wait'&&m.p.includes(me.id));
 mk(st,'h2','',wt?(tn.reserve==me.id?'🪑 Eres la reserva':'⏳ Esperando rival'):'Tu torneo terminó');
 mk(st,'p','mut',wt?(tn.reserve==me.id?'Cuando termine el repechaje juegas contra su ganador por el 3.er puesto.':'Tu rival se define cuando termine el otro partido.'):'Esperando a que terminen los demás partidos…')}
-const ls=mk(w,'div','pcard');mk(ls,'h3','hh','Llaves');
-tn.order.forEach(k=>{const m=M[k],r=mk(ls,'div','lr');mk(r,'span','',TE[k]+' '+m.label+': '+nm(m.p[0])+' vs '+nm(m.p[1]));mk(r,'b','',m.state=='done'?'🏅 '+nm(m.win)+(m.forfeit?' (abandono)':''):m.state=='play'?'En juego':m.state=='ready'?'Por empezar':'Por definir')})}
+brView(w,tn)}
+// Llaves dibujadas: las líneas se trazan la primera vez; después solo se anima lo que cambió (quién avanza, quién cae).
+let brPrev=null;
+function brView(w,tn){const M=tn.matches,key=D.code+tn.draw,pv=brPrev&&brPrev.key===key?brPrev.m:null,first=!pv,cur={};
+const ls=mk(w,'div','pcard br');mk(ls,'h3','hh','Llaves');
+const nw=k=>{const o=pv&&pv[k];return !o||(o.state!=='done'&&M[k].state==='done')};
+const ln=(par,c,st,ld)=>{const e=mk(par,'i','ln '+c+(st?' st':''));if(ld)e.style.setProperty('--ld',ld+'s');return e};
+const box=(par,k,ph,dl)=>{const m=M[k],o=pv&&pv[k],b=mk(par,'div','bm'+(m.p.includes(me.id)?' me':''));b.style.setProperty('--d',dl+'s');if(!first)b.style.animation='none';
+const h=mk(b,'div','bmh');mk(h,'span','',TE[k]+' '+m.label);mk(h,'span','bst'+(m.state=='play'?' live':''),m.state=='done'?(m.forfeit?'Abandono':'Terminó'):m.state=='play'?'En juego':m.state=='ready'?'Por empezar':'');
+[0,1].forEach(i=>{const id=m.p[i],won=m.state=='done'&&m.win===id,lost=m.state=='done'&&m.lose===id,
+r=mk(b,'div','bp'+(id?'':' tbd')+(won?' won':'')+(lost?' lost':'')+(pv&&(won||lost)&&(!o||o.state!=='done')?' fresh':'')+(pv&&id&&(!o||o.p[i]!==id)?' adv':''));
+mk(r,'span','bpn',id?tn.names[id]+(id==me.id?' (tú)':'')+(won?' 🏅':''):ph[i]);
+mk(r,'span','bps',id&&(m.state=='play'||m.state=='done')&&m.score&&m.score[id]!=null?m.score[id]:'')});
+cur[k]={p:m.p.slice(),state:m.state};return b};
+mk(ls,'div','brt','Camino al título');
+const r1=mk(ls,'div','brs');box(r1,'S1',['',''],.05);box(r1,'S2',['',''],.15);
+const ca=mk(ls,'div','lka');['v1','v2','h','v3'].forEach(c=>ln(ca,c,!first));
+const lit=(k,cs)=>{if(M[k].state!=='done'||!M[k].win)return;const st=!nw(k);cs.forEach(c=>ln(ca,'lit '+c,st,first?1.3:0))};
+lit('S1',['a1','a2','a3']);lit('S2',['b1','b2','a3']);
+box(mk(ls,'div','brs one'),'F',['Ganador Semifinal 1','Ganador Semifinal 2'],first?1.2:0);
+mk(ls,'div','brt','Camino al 3.er puesto');
+box(mk(ls,'div','brs one'),'R',['Perdedor Semifinal 1','Perdedor Semifinal 2'],first?1.4:0);
+if(M.T){const cb=mk(ls,'div','lkb');ln(cb,'v',!first);if(M.R.state=='done'&&M.R.win)ln(cb,'lit vl',!nw('R'),first?1.3:0);box(mk(ls,'div','brs one'),'T',['Ganador del repechaje',''],first?1.7:0)}
+brPrev={key,m:cur}}
 function tnIntro(tn,mm){const k=mm.res[me.id].length,a=mm.seq[k],rv=mm.p[0]==me.id?mm.p[1]:mm.p[0],tbk=k>=5&&mm.tb&&mm.tb.i===k?mm.tb:null,lvl=tbk?tbk.lv:D.lv;tint(a);app.innerHTML='';
 const top=mk(app,'div','top'),sc=mk(top,'div','sc');sc.innerHTML='<b>'+mm.score[me.id]+'</b>puntos';
 const t2=mk(top,'div','tr');mk(t2,'span','',mm.label+' · vs '+tn.names[rv]);mk(t2,'span','','Reto '+(k+1)+' de '+mm.seq.length+(k>=5?' (desempate)':''));
@@ -460,7 +576,7 @@ function podium(tn){app.innerHTML='';const w=mk(app,'div','trn');mk(w,'h1','','�
 mk(w,'button','gbtn full2','Volver al inicio',()=>home())}
 
 const _play=play,_next=next,_end=end;
-play=function(){busy=1;_play()};
+play=function(){busy=1;if(ON)net('turn:begin',{});_play()};
 next=function(){if(!ON)return _next();busy=0;net('turn:next',{})};
 end=function(){_end();if(ON){const b=app.querySelector('.b.full');b.textContent='Volver al inicio';b.onclick=()=>home()}};
 
