@@ -44,7 +44,7 @@ input{width:100%;padding:11px 12px;margin:4px 0;border-radius:6px;border:1px sol
 .em{font-size:clamp(26px,8vw,40px);letter-spacing:.08em;text-align:center;margin:14px 0;font-weight:800;word-break:break-word}
 .big{font-size:56px;text-align:center}.stars{font-size:40px;text-align:center}
 ul{padding-left:20px}
-#bar{max-width:560px;margin:0 auto;padding:12px 16px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px}#bar span:last-child{display:flex;gap:6px}.sm{padding:6px 12px!important;font-size:13px!important}
+#bar{max-width:560px;margin:0 auto;padding:12px 16px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px}#bar>span:last-child{display:flex;gap:6px}.sm{padding:6px 12px!important;font-size:13px!important}
 body:has(.px) #bar,body:has(.lgc) #bar{display:none}
 .pbg,.art,.chev{display:none}
 .px{display:flex;flex-direction:column;gap:48px}
@@ -348,6 +348,27 @@ h1,.ptitle{letter-spacing:-.03em;font-weight:800}
 .bld.on{opacity:1}
 .bld.out{opacity:0;transition-duration:.6s;pointer-events:none}
 .bld svg{width:clamp(200px,38vw,380px);max-width:70vw;height:auto;overflow:visible}
+
+/* Tarjeta de perfil (reemplaza el "Invitado 520" de arriba) */
+@property --upw-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.upw{--upw-ring:#3ddc97;--upw-bg:#14161e;position:relative;display:flex;align-items:center;gap:11px;width:100%;max-width:250px;padding:8px 14px 8px 8px;border-radius:16px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--upw-ring) 14%,transparent),transparent 60%),var(--upw-bg);border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 26px -18px rgba(0,0,0,.9);color:#f2f3f7;font-family:var(--fm)}
+.upw__avatar{flex:none;width:42px;height:42px;border-radius:50%;padding:3px;background:var(--upw-ring)}
+.upw__img{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:3px solid var(--upw-bg);background:linear-gradient(140deg,var(--a1,#7c5cff),var(--a2,#ff5c8a));font:800 14px/1 var(--fm);color:#fff;text-transform:uppercase}
+.upw[data-state="playing"] .upw__avatar{background:conic-gradient(from var(--upw-angle),var(--upw-ring),color-mix(in srgb,var(--upw-ring) 10%,transparent) 45%,var(--upw-ring));animation:upw-spin 5s linear infinite}
+@keyframes upw-spin{to{--upw-angle:360deg}}
+.upw__body{flex:1;min-width:0}
+.upw__name{display:block;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upw__status{display:flex;align-items:center;gap:7px;margin-top:2px;min-width:0;font:400 12px/1.2 var(--fb);color:rgba(242,243,247,.64)}
+.upw__txt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upw__dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--upw-ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--upw-ring) 22%,transparent)}
+.upw__eq{flex:none;display:none;align-items:flex-end;gap:2px;height:10px}
+.upw__eq i{width:2px;border-radius:1px;background:var(--upw-ring);animation:upw-eq 1s ease-in-out infinite}
+.upw__eq i:nth-child(2){animation-delay:.2s}.upw__eq i:nth-child(3){animation-delay:.4s}
+@keyframes upw-eq{0%,100%{height:3px}50%{height:10px}}
+.upw[data-state="playing"] .upw__eq{display:inline-flex}.upw[data-state="playing"] .upw__dot{display:none}
+.upw[data-state="online"]{--upw-ring:#3ddc97}.upw[data-state="playing"]{--upw-ring:#8f7bff}.upw[data-state="idle"]{--upw-ring:#ffb84a}
+#bar .upw{width:auto;flex:none;max-width:min(260px,56vw);padding:6px 14px 6px 6px}#bar .upw__avatar{width:36px;height:36px}
+@media(prefers-reduced-motion:reduce){.upw__eq i,.upw[data-state="playing"] .upw__avatar{animation:none}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600..800&family=Manrope:wght@400..800&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap">
 </head>
 <body><div class="bgo" aria-hidden="true"></div><div class="bgf" aria-hidden="true"></div><div class="lbg" aria-hidden="true"><video id="lv" src="fondo-login.mp4" poster="fondo-login.jpg" muted loop playsinline preload="auto"></video></div><div class="hbg" aria-hidden="true"><video id="hv" src="fondo.mp4" poster="fondo.jpg" muted loop playsinline preload="auto"></video></div><div id="bar"></div><div id="app"></div>
@@ -376,7 +397,7 @@ ${Array.from({length:c.np},(_,i)=>`<input placeholder="Jugador ${i+1}" value="${
 <div class="card"><h3>Cómo se juega</h3><ul><li>El equipo avanza por ${N} casillas. Cada casilla es un reto de un área: memoria, atención, lenguaje, orientación o funciones ejecutivas.</li><li>Quien tiene el turno responde; el resto puede aconsejar.</li><li>Cada reto da hasta ${'{pts}'} puntos según la dificultad. Los cofres 🎁 dan 10 puntos.</li><li>Con los puntos del equipo se desbloquean medallas 🥉🥈🥇.</li></ul></div></div>`;
 app.innerHTML=app.innerHTML.replace('${pts}','10, 20 o 30')}
 
-function start(){const pl=Array.from({length:c.np},(_,i)=>c.names[i].trim()||'Jugador '+(i+1));
+function start(){ST.m='off';const pl=Array.from({length:c.np},(_,i)=>c.names[i].trim()||'Jugador '+(i+1));
 const max=(N-CHEST.length)*BASE[c.lv]+CHEST.length*10;
 S={lv:c.lv,pl,t:0,pos:0,pts:0,max,pp:pl.map(()=>0),st:AR.map(()=>({ok:0,n:0})),got:[],th:BD.map(b=>Math.round(max*b.f/5)*5)};board()}
 
@@ -452,13 +473,13 @@ let user=null,ON=0,busy=0,DBc=null,lob=null,unsubs=[],D=null,PL=[],me=null;
 const sid=s=>String(s).replace(/[^\w\-.~:@+]/g,'_');
 const hs=s=>{let h=5381;for(const ch of s)h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const store={get(){try{return JSON.parse(localStorage.getItem('mee_users')||'{}')}catch(e){return{}}},set(u){try{localStorage.setItem('mee_users',JSON.stringify(u))}catch(e){}}};
-function bar(){const b=$('#bar');b.innerHTML='';if(!user)return;mk(b,'span','',`👤 ${user}`);const r=mk(b,'span','');mk(r,'button','b g sm','Inicio',()=>home());mk(r,'button','b g sm','Salir',()=>login())}
+function bar(){const b=$('#bar');b.innerHTML='';if(!user)return;upwMk(b);const r=mk(b,'span','');mk(r,'button','b g sm','Inicio',()=>home());mk(r,'button','b g sm','Salir',()=>login())}
 let away=0,warm=0;
 function leaveRoom(){if(lob&&sock)sock.emit('room:leave');lob=null;D=null;PL=[];ON=0;busy=0;warm=0;away=1}
 
 /* From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/short-panda-24
    MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) */
-function login(){clr();tint(-1);leaveRoom();user=null;bar();document.body.classList.add('lg');lgv();window.setMusic&&setMusic('login');
+function login(){ST.m=null;clr();tint(-1);leaveRoom();user=null;bar();document.body.classList.add('lg');lgv();window.setMusic&&setMusic('login');
 app.innerHTML=`<div class="lgc"><div class="art"><svg viewBox="0 0 340 210" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f7d"/><stop offset="1" stop-color="#8f56d9"/></linearGradient></defs><rect width="340" height="210" fill="url(#sk)"/><g fill="#8fb4e8" opacity=".85"><ellipse cx="60" cy="60" rx="50" ry="16"/><ellipse cx="290" cy="40" rx="46" ry="14"/><ellipse cx="250" cy="150" rx="60" ry="16"/></g><polygon points="0,210 70,110 130,170 190,70 270,170 310,120 340,160 340,210" fill="#4a2c93"/><polygon points="0,210 40,150 100,200 160,140 230,210" fill="#35206f"/><g><ellipse cx="110" cy="55" rx="22" ry="28" fill="#f3c78a"/><rect x="102" y="86" width="16" height="10" fill="#8a5a9e"/><ellipse cx="250" cy="90" rx="14" ry="18" fill="#f3c78a"/><rect x="245" y="110" width="10" height="7" fill="#8a5a9e"/></g></svg></div><div class="lf"></div></div>`;
 const box=$('.lf'),m=t=>$('#lm').textContent=t,v=()=>[$('#lu').value.trim(),$('#lp').value];
 const inV=f=>{box.innerHTML='<h2 class="lf-t">Inicia sesión</h2><form class="lf-form" novalidate><div class="lf-g"><label for="lu">Usuario</label><input id="lu" maxlength="16" autocomplete="username"></div><div class="lf-g"><label for="lp">PIN (4 a 8 dígitos)</label><input id="lp" type="password" maxlength="8" inputmode="numeric" autocomplete="current-password"><p id="lm" role="status"></p></div><button class="lf-in" id="le">Entrar</button></form><div class="lf-or"><span class="lf-ln"></span><p>o entra sin cuenta</p><span class="lf-ln"></span></div><button type="button" class="lf-gs" id="lg">Entrar como invitado</button><p class="lf-su">¿No tienes cuenta? <button type="button" class="lf-a" id="lc">Crear cuenta</button></p>';
@@ -474,7 +495,7 @@ $('#lb').onclick=()=>inV(1);
 if(f)$('#lu').focus({preventScroll:true})};
 inV()}
 
-function home(){clr();tint(-1);leaveRoom();bar();document.body.classList.remove('lg');window.setMusic&&setMusic('main');return home2()}
+function home(){ST.m=null;clr();tint(-1);leaveRoom();bar();document.body.classList.remove('lg');window.setMusic&&setMusic('main');return home2()}
 function scene(){const px=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const tree=(cx,b,n,c,sn)=>{let r=px(cx-1,b-3,2,3,'#6b4a3a');for(let l=0;l<n;l++){const w=4+l*4,y=b-3-(n-l)*4;r+=px(cx-w/2,y,w,4,c);if(sn)r+=px(cx-w/2,y,w,1,sn)}return r};
 let g=px(0,0,160,80,'#c8c2da');
@@ -486,7 +507,7 @@ for(let i=0;i<45;i++)g+=px((i*37)%158,66+(i*11)%12,2,1,'#9d6e55');
 return `<svg class="pbg" viewBox="0 0 160 80" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">${g}</svg>`}
 
 function home2(){app.innerHTML='';const w=mk(app,'div','px');
-const u=mk(w,'div','puser');mk(u,'span','','\u{1F9D1}\u200d\u{1F680}');mk(u,'span','',user);
+upwMk(w);
 const c=mk(w,'div','pc');mk(c,'h1','ptitle','Mente en Equipo');const m=mk(c,'div','bto');
 [['\u{1F310}','Online','Crea o únete a una sala con tus amigos','wide',()=>online(),'var(--c0)'],
 ['\u{1F3B2}','Offline','Juega en este dispositivo','',()=>setup(),'var(--c1)'],
@@ -504,6 +525,24 @@ d.innerHTML='<div class="qd-button qd-claude" title="Impulsado por Claude"><div 
 w.appendChild(d)}
 
 const BT_ICONS=["<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"22\" cy=\"26\" r=\"14\" fill=\"var(--kl)\" fill-opacity=\".45\"/><ellipse cx=\"22\" cy=\"26\" rx=\"6\" ry=\"14\"/><path d=\"M8 26h28M10.6 18.5h22.8M10.6 33.5h22.8\"/><path d=\"M35.2 12.8l-3.3 3.3M10.2 11.4l2.4 2.6M38.4 35.4l-4.2-2.4\"/><circle cx=\"38.5\" cy=\"10\" r=\"3.8\" fill=\"var(--kl)\"/><circle cx=\"9\" cy=\"9\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"41.5\" cy=\"37\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/></svg>", "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 6L40 15L24 24L8 15Z\" fill=\"var(--kl)\" fill-opacity=\".8\"/><path d=\"M8 15L24 24V43L8 34Z\" fill=\"var(--kl)\" fill-opacity=\".35\"/><path d=\"M40 15L24 24V43L40 34Z\" fill=\"var(--kl)\" fill-opacity=\".55\"/><g fill=\"currentColor\" stroke=\"none\"><ellipse cx=\"24\" cy=\"15\" rx=\"2.6\" ry=\"1.5\"/><circle cx=\"12.8\" cy=\"22.6\" r=\"1.6\"/><circle cx=\"19.2\" cy=\"35.4\" r=\"1.6\"/><circle cx=\"28\" cy=\"25.6\" r=\"1.6\"/><circle cx=\"32\" cy=\"29\" r=\"1.6\"/><circle cx=\"36\" cy=\"32.4\" r=\"1.6\"/></g></svg>", "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15V9a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v6\"/><path d=\"M17 11.5h14M17 14.5h8\" stroke-opacity=\".6\"/><rect x=\"6\" y=\"15\" width=\"36\" height=\"25\" rx=\"4\" fill=\"var(--kl)\" fill-opacity=\".5\"/><path d=\"M7 18l17 12 17-12\"/><path d=\"M24 38c-5.5-3.8-5-8-2.2-8 1.1 0 1.9.6 2.2 1.4.3-.8 1.1-1.4 2.2-1.4 2.800 0 3.300 4.200-2.200 8z\" fill=\"var(--kl)\" transform=\"translate(0 -2)\"/></svg>", "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 8h-7a3 3 0 0 0-3 3v26a3 3 0 0 0 3 3h7\"/><path d=\"M18 8l13 4v24l-13 4z\" fill=\"var(--kl)\" fill-opacity=\".55\"/><circle cx=\"27\" cy=\"24\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M33 24h11M40 19l5 5-5 5\"/></svg>"];
+
+/* ---------- TARJETA DE PERFIL + ESTADO PROPIO ---------- */
+const ST={m:null};
+function myState(){if(document.hidden)return['idle','Ausente'];
+if(D&&(D.phase=='play'||D.phase=='torneo'))return['playing','Jugando · Online'];
+if(ST.m=='off')return['playing','Jugando · Offline'];
+if(D&&D.phase=='lobby'&&lob)return['online','En sala '+lob];
+return['online','En línea']}
+function upwMk(parent){const w=document.createElement('div');w.className='upw';w.setAttribute('data-me','1');
+const h=[...String(user)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),H=h%360,ini=String(user).split(/\s+/).slice(0,2).map(x=>x[0]||'').join('');
+w.style.setProperty('--a1',`hsl(${H} 75% 58%)`);w.style.setProperty('--a2',`hsl(${(H+60)%360} 80% 62%)`);
+const av=mk(w,'span','upw__avatar'),im=mk(av,'span','upw__img',ini);im.setAttribute('aria-hidden','true');
+const bd=mk(w,'span','upw__body');mk(bd,'strong','upw__name',user);
+const st=mk(bd,'span','upw__status'),eq=mk(st,'span','upw__eq');eq.setAttribute('aria-hidden','true');mk(eq,'i','');mk(eq,'i','');mk(eq,'i','');
+const dt=mk(st,'span','upw__dot');dt.setAttribute('aria-hidden','true');mk(st,'span','upw__txt','');
+parent.appendChild(w);updStatus();return w}
+function updStatus(){const[s,t]=myState();document.querySelectorAll('.upw[data-me]').forEach(w=>{if(w.dataset.state!=s)w.dataset.state=s;const x=w.querySelector('.upw__txt');if(x&&x.textContent!=t){x.textContent=t;w.setAttribute('aria-label',user+', '+t)}})}
+setInterval(updStatus,1000);document.addEventListener('visibilitychange',updStatus);
 function bentoGo(b,f){if(window.__bx)return;
 const red=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 window.__bx=1;const NS='http://www.w3.org/2000/svg';
@@ -785,7 +824,7 @@ o.onclick=go;document.addEventListener('keydown',kh);
 tms.push(setTimeout(()=>window.snd&&snd('stamp'),1550),setTimeout(go,3800))}
 /* ---------- PERSONAJE DE BIENVENIDA ---------- */
 const MSG=['Elige cómo quieres jugar.',
-'Esta página está hecha por taav, estudiante de psicología.',
+'Esta página está hecha por Acosta, estudiante de psicología.',
 'Cada reto entrena un área distinta: memoria, atención, lenguaje, orientación y funciones ejecutivas.',
 'Los puntos son del equipo, así que ayúdense entre todos.',
 'Los cofres 🎁 dan 10 puntos.',
